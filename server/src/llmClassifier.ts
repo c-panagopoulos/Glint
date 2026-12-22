@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ClassificationSchema, type Email } from "@gmail-reader/shared";
+import { buildUserMessage, systemPrompt } from "./buildPrompt.ts";
 import type { Classifier } from "./classifier.ts";
 
 // Settings come from the .env file (see .env.example), so no address lives in the code.
@@ -18,14 +19,6 @@ const classificationJsonSchema = z.toJSONSchema(ClassificationSchema);
 // it sometimes does so on its own, which made each email take ~30 s instead of ~6 s.
 // logit_bias false forbids that token. The id only holds for Gemma 4 models.
 const noThinking = model.startsWith("gemma-4") ? { logit_bias: { "100": false } } : {};
-
-const systemPrompt = `You sort emails for a junior web developer who is looking for a job.
-Priorities:
-- high: needs action soon (job interviews, recruiters, security alerts, deadlines).
-- medium: useful but not urgent (bills, service changes, deliveries).
-- low: newsletters, ads, social media notifications.
-"summary": one short sentence (max 15 words), in the language of the email.
-"reason": why you chose this priority, max 10 words, in English.`;
 
 // Only the parts of the OpenAI-style response that we read.
 // Zod checks them at runtime, because fetch gives us "unknown" data.
@@ -54,11 +47,7 @@ export const llmClassifier: Classifier = async (email: Email) => {
       ...noThinking,
       messages: [
         { role: "system", content: systemPrompt },
-        {
-          role: "user",
-          // Long emails cost minutes on a CPU, so we send only the start.
-          content: `From: ${email.from}\nSubject: ${email.subject}\n\n${email.body.slice(0, 3000)}`,
-        },
+        { role: "user", content: buildUserMessage(email) },
       ],
       response_format: {
         type: "json_schema",
