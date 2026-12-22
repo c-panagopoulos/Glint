@@ -160,3 +160,5 @@ vite.config.ts.timestamp-*
 # Project-specific
 # Personal notes (contain internal homelab addresses)
 notes/
+# Local app data (OAuth tokens), never commit
+.data/

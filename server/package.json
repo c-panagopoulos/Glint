@@ -9,6 +9,8 @@
   },
   "dependencies": {
     "@gmail-reader/shared": "0.1.0",
-    "express": "^5.3.0"
+    "@googleapis/gmail": "^22.2.0",
+    "express": "^5.3.0",
+    "google-auth-library": "^11.4.1"
   }
 }

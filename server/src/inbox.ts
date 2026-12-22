@@ -21,7 +21,12 @@ export async function classifyInbox(
     results.push({ ...email, classification });
   }
 
-  return results.sort(
+  return sortInbox(results);
+}
+
+// Most important first; within the same priority, newest first.
+export function sortInbox(emails: ClassifiedEmail[]): ClassifiedEmail[] {
+  return [...emails].sort(
     (a, b) =>
       priorityOrder[a.classification.priority] -
         priorityOrder[b.classification.priority] ||

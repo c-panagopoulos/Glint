@@ -26,7 +26,13 @@ Priorities:
 // Zod checks them at runtime, because fetch gives us "unknown" data.
 const ChatResponseSchema = z.object({
   choices: z
-    .array(z.object({ message: z.object({ content: z.string() }) }))
+    .array(
+      z.object({
+        message: z.object({ content: z.string() }),
+        // "stop" = the model finished; "length" = it hit max_tokens and was cut off.
+        finish_reason: z.string().nullish(),
+      }),
+    )
     .min(1),
 });
 
@@ -37,7 +43,9 @@ export const llmClassifier: Classifier = async (email: Email) => {
     body: JSON.stringify({
       model,
       temperature: 0, // same email → same answer
-      max_tokens: 200,
+      // The answer itself is ~60 tokens, but the model may "think" first (thinking mode),
+      // and those thinking tokens count too. 200 was not enough once thinking was on.
+      max_tokens: 1024,
       messages: [
         { role: "system", content: systemPrompt },
         {
@@ -60,8 +68,16 @@ export const llmClassifier: Classifier = async (email: Email) => {
   }
 
   const data = ChatResponseSchema.parse(await response.json());
-  const content = data.choices[0]!.message.content;
+  const { message, finish_reason } = data.choices[0]!;
+
+  // An empty or cut-off answer would only give a vague "Unexpected end of JSON input".
+  if (finish_reason === "length" || message.content.trim() === "") {
+    throw new Error(
+      `LLM answer was empty or cut off (finish_reason: ${finish_reason}). ` +
+        "The model may be spending its tokens on thinking: raise max_tokens or turn thinking off.",
+    );
+  }
 
   // The model returns JSON as text: parse it, then let Zod check the shape.
-  return ClassificationSchema.parse(JSON.parse(content));
+  return ClassificationSchema.parse(JSON.parse(message.content));
 };
