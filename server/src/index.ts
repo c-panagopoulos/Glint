@@ -1,13 +1,13 @@
 import express from "express";
-import { fakeClassifier } from "./classifier.ts";
 import { fakeEmails } from "./fakeEmails.ts";
 import { classifyInbox } from "./inbox.ts";
+import { llmClassifier } from "./llmClassifier.ts";
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
 
 app.get("/api/emails", async (_req, res) => {
-  const emails = await classifyInbox(fakeEmails, fakeClassifier);
+  const emails = await classifyInbox(fakeEmails, llmClassifier);
   res.json(emails);
 });
 
