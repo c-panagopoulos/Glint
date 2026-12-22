@@ -1,0 +1,14 @@
+{
+  "name": "@gmail-reader/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.ts",
+    "start": "node src/index.ts"
+  },
+  "dependencies": {
+    "@gmail-reader/shared": "0.1.0",
+    "express": "^5.3.0"
+  }
+}
