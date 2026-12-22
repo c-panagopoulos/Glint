@@ -1,0 +1,17 @@
+# Architecture decisions
+
+Each file records one decision: the context, what was decided, and the consequences. Accepted records are not rewritten. When a decision changes, a new record replaces the old one, and the old one is marked as superseded.
+
+| # | Decision | Date |
+|---|---|---|
+| 0001 | [Backend first, glasses as one of the clients](0001-backend-first.md) | 2026-12-21 |
+| 0002 | [Zod schemas as the single source of types](0002-zod-schemas-as-source-of-types.md) | 2026-12-21 |
+| 0003 | [Run TypeScript directly with Node](0003-run-typescript-with-node.md) | 2026-12-21 |
+| 0004 | [Local LLM instead of a cloud API](0004-local-llm.md) | 2026-12-21 |
+| 0005 | [Pass the classifier in as a function](0005-classifier-as-a-parameter.md) | 2026-12-21 |
+| 0006 | [Application code instead of n8n](0006-no-n8n.md) | 2026-12-21 |
+| 0007 | [Read-only Gmail access through OAuth](0007-gmail-read-only-oauth.md) | 2026-12-22 |
+| 0008 | [Classify in the background](0008-background-classification.md) | 2026-12-23 |
+| 0009 | [Block Gemma's thinking token](0009-disable-gemma-thinking.md) | 2026-12-23 |
+| 0010 | [Layered defence against prompt injection](0010-prompt-injection-defence.md) | 2026-12-23 |
+| 0011 | [Keep the G2 app out of the Even Hub store](0011-no-even-hub-store.md) | 2026-12-21 |
