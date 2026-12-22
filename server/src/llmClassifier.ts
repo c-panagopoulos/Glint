@@ -14,6 +14,11 @@ const { LLM_BASE_URL: baseUrl, LLM_MODEL: model } = EnvSchema.parse(process.env)
 // to answer with exactly these fields: no extra text, no broken JSON.
 const classificationJsonSchema = z.toJSONSchema(ClassificationSchema);
 
+// Gemma 4 opens its "thinking" channel with token 100 (<|channel>). With a JSON schema
+// it sometimes does so on its own, which made each email take ~30 s instead of ~6 s.
+// logit_bias false forbids that token. The id only holds for Gemma 4 models.
+const noThinking = model.startsWith("gemma-4") ? { logit_bias: { "100": false } } : {};
+
 const systemPrompt = `You sort emails for a junior web developer who is looking for a job.
 Priorities:
 - high: needs action soon (job interviews, recruiters, security alerts, deadlines).
@@ -43,9 +48,10 @@ export const llmClassifier: Classifier = async (email: Email) => {
     body: JSON.stringify({
       model,
       temperature: 0, // same email → same answer
-      // The answer itself is ~60 tokens, but the model may "think" first (thinking mode),
-      // and those thinking tokens count too. 200 was not enough once thinking was on.
+      // The answer itself is ~60 tokens. The extra room is a safety margin in case
+      // the model still starts thinking; finish_reason below catches a cut-off answer.
       max_tokens: 1024,
+      ...noThinking,
       messages: [
         { role: "system", content: systemPrompt },
         {
