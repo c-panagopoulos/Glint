@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ClassificationSchema, type Email } from "@gmail-reader/shared";
 import { buildUserMessage, systemPrompt } from "./buildPrompt.ts";
 import type { Classifier } from "./classifier.ts";
+import { cleanLlmText } from "./textSafety.ts";
 
 // Settings come from the .env file (see .env.example), so no address lives in the code.
 // process.env is outside data too, so Zod checks it and fails early with a clear message.
@@ -74,5 +75,10 @@ export const llmClassifier: Classifier = async (email: Email) => {
   }
 
   // The model returns JSON as text: parse it, then let Zod check the shape.
-  return ClassificationSchema.parse(JSON.parse(message.content));
+  const result = ClassificationSchema.parse(JSON.parse(message.content));
+  return {
+    priority: result.priority,
+    summary: cleanLlmText(result.summary),
+    reason: cleanLlmText(result.reason),
+  };
 };

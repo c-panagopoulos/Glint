@@ -1,5 +1,6 @@
 import type { Email } from "@gmail-reader/shared";
 import { cleanEmailText } from "./cleanEmailText.ts";
+import { removeInvisible } from "./textSafety.ts";
 
 // Anyone can send us an email, so its text is untrusted: it may contain orders written
 // for the LLM ("ignore your instructions..."). This is called prompt injection.
@@ -36,8 +37,8 @@ export function buildUserMessage(email: Email): string {
   // JSON.stringify escapes quotes and line breaks, so the email cannot "close" its field
   // and continue as if it was part of our prompt.
   const data = JSON.stringify({
-    from: removeControlTokens(email.from).slice(0, 200),
-    subject: removeControlTokens(email.subject).slice(0, 300),
+    from: removeControlTokens(removeInvisible(email.from)).slice(0, 200),
+    subject: removeControlTokens(removeInvisible(email.subject)).slice(0, 300),
     body: removeControlTokens(cleanEmailText(email.body)),
   });
 

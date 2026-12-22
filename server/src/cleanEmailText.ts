@@ -1,3 +1,5 @@
+import { removeInvisible } from "./textSafety.ts";
+
 // Real emails carry a lot the LLM does not need to judge importance: links, invisible
 // characters from newsletters, signatures and the whole earlier conversation in replies.
 // Every character costs reading time on a CPU model, so we send only what helps.
@@ -15,11 +17,8 @@ const signature = /^-- ?$/m;
 
 const url = /https?:\/\/\S+/g;
 
-// Zero-width and other invisible characters that newsletters use as spacing.
-const invisible = /[\u034F\u00AD\u200B-\u200F\u2060\uFEFF]/g;
-
 export function cleanEmailText(text: string, maxChars = 1500): string {
-  let clean = text.replace(/\r\n?/g, "\n");
+  let clean = removeInvisible(text.replace(/\r\n?/g, "\n"));
 
   // Cut everything from the first quoted-reply or signature marker onwards.
   for (const marker of [replyHeader, outlookReply, signature]) {
@@ -31,7 +30,6 @@ export function cleanEmailText(text: string, maxChars = 1500): string {
     .split("\n")
     .filter((line) => !line.startsWith(">")) // quoted lines that were left
     .join("\n")
-    .replace(invisible, "")
     .replace(url, "[link]")
     .replace(/[ \t]+/g, " ") // runs of spaces → one space
     .replace(/ *\n */g, "\n") // spaces around line breaks
