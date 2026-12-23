@@ -10,10 +10,10 @@ export function gmailSource(auth: OAuth2Client, max: number): EmailSource {
   return {
     isDemo: false,
     listIds: async () => {
-      // Same search syntax as the Gmail search box.
+      // Same search syntax as the Gmail search box. Older emails leave the list by themselves.
       const { data } = await api.users.messages.list({
         userId: "me",
-        q: "in:inbox newer_than:2d",
+        q: "in:inbox newer_than:5d",
         maxResults: max,
       });
       return (data.messages ?? []).flatMap(({ id }) => id ?? []);

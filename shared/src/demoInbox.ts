@@ -37,3 +37,18 @@ export function createDemoInbox(): InboxState {
   );
   return { emails, refreshing: false, updatedAt: new Date(now).toISOString(), error: null };
 }
+
+// The full text of a demo email. One is long, to show how the pages work.
+export function getDemoText(email: ClassifiedEmail): string {
+  if (email.classification.category !== "expiring") {
+    return `Hello,\n\n${email.classification.summary}\n\nThis email was invented for the demo.`;
+  }
+  return [
+    "Hello,",
+    'The API key "home-server" of your project will expire in 3 days. After that, every request that uses it will be refused.',
+    "What you need to do:\n1. Open the console and create a new key.\n2. Replace the old key in your applications.\n3. Delete the old key when nothing uses it any more.",
+    "If you do nothing, your applications will stop working on that day. Your data and your settings are not affected.",
+    "You receive this email because you are the owner of the project. We send one more reminder on the last day.",
+    "The Example Cloud team\nThis email was invented for the demo.",
+  ].join("\n\n");
+}

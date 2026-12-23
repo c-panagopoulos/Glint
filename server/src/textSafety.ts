@@ -20,8 +20,8 @@ const unsafeOutput = [
 ];
 
 // Runs on the text the LLM wrote, before anyone sees it.
-export function cleanLlmText(text: string): string {
+export function cleanLlmText(text: string, maxChars = 200): string {
   let clean = removeInvisible(text);
   for (const pattern of unsafeOutput) clean = clean.replace(pattern, "[removed]");
-  return clean.slice(0, 200); // "[removed]" can be longer than what it replaced
+  return clean.slice(0, maxChars); // "[removed]" can be longer than what it replaced
 }

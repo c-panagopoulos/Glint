@@ -16,3 +16,7 @@ CREATE TABLE IF NOT EXISTS emails (
 -- True while a notification still has to be sent. Emails from before this column existed
 -- get false, so adding it does not send old news.
 ALTER TABLE emails ADD COLUMN IF NOT EXISTS needs_notification BOOLEAN NOT NULL DEFAULT false;
+
+-- True when the user cleared the email from the dashboard and the glasses. The row stays,
+-- so the LLM does not have to classify the email again.
+ALTER TABLE emails ADD COLUMN IF NOT EXISTS cleared BOOLEAN NOT NULL DEFAULT false;

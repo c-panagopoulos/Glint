@@ -27,7 +27,7 @@ export const CategorySchema = z.enum([
 export const ClassificationSchema = z.object({
   category: CategorySchema, // first, so the LLM decides what the email is before how urgent
   priority: PrioritySchema,
-  summary: z.string().min(1).max(200),
+  summary: z.string().min(1).max(300),
   reason: z.string().min(1).max(200),
 });
 
@@ -43,6 +43,12 @@ export const InboxStateSchema = z.object({
   updatedAt: z.iso.datetime().nullable(),
   error: z.string().nullable(),
 });
+
+// What GET /api/emails/:id returns: the text comes from Gmail, we do not store it.
+export const FullEmailSchema = z.object({ id: z.string(), text: z.string() });
+
+// What POST /api/emails/clear receives.
+export const ClearEmailsSchema = z.object({ ids: z.array(z.string()).max(500) });
 
 export type Email = z.infer<typeof EmailSchema>;
 export type Category = z.infer<typeof CategorySchema>;

@@ -1,18 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import express from "express";
+import { ClearEmailsSchema } from "@gmail-reader/shared";
 import { z } from "zod";
 import { allowG2App } from "./apiKey.ts";
 import { type EmailSource, fakeSource } from "./emailSource.ts";
-import { prepareDatabase } from "./emailStore.ts";
+import { cleanEmailText } from "./cleanEmailText.ts";
+import { findClassified, prepareDatabase } from "./emailStore.ts";
 import { createOAuthClient, getAuthUrl, loadAuthorizedClient, saveTokensFromCode } from "./gmail/auth.ts";
 import { gmailSource } from "./gmail/fetchEmails.ts";
-import { getInboxState, refreshInbox } from "./inboxState.ts";
+import { clearEmails, getInboxState, refreshInbox } from "./inboxState.ts";
 import { llmClassifier, model } from "./llmClassifier.ts";
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
-const maxEmails = Number(process.env.GMAIL_MAX_EMAILS ?? 20);
+const maxEmails = Number(process.env.GMAIL_MAX_EMAILS ?? 100);
 const refreshMinutes = Number(process.env.REFRESH_MINUTES ?? 1);
 
 // The random value of the sign-in that is in progress (see getAuthUrl).
@@ -58,6 +60,34 @@ app.use("/api", allowG2App);
 // Answers at once with the latest classified emails; the LLM work happens in refresh().
 app.get("/api/emails", (_req, res) => {
   res.json(getInboxState());
+});
+
+// Hides emails from the dashboard and the glasses, not from Gmail. The caller says which ones,
+// so an email that arrived a moment ago and was not seen yet stays.
+app.post("/api/emails/clear", express.json(), async (req, res) => {
+  const body = ClearEmailsSchema.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: "Send the ids of the emails as JSON" });
+    return;
+  }
+  await clearEmails(body.data.ids);
+  res.json(getInboxState());
+});
+
+// The full text of one email, straight from Gmail: we do not store it (docs/adr/0014).
+app.get("/api/emails/:id", async (req, res) => {
+  const [known] = await findClassified([req.params.id]);
+  if (!known) {
+    res.status(404).json({ error: "Unknown email" });
+    return;
+  }
+  try {
+    const { body } = await (await chooseSource()).getEmail(known.id);
+    res.json({ id: known.id, text: cleanEmailText(body, 8000) });
+  } catch (error) {
+    console.error(`Could not read email ${known.id}:`, error);
+    res.status(502).json({ error: "Could not read the email from Gmail" });
+  }
 });
 
 // The built pages (npm run build), on the same address as the API: the phone needs one

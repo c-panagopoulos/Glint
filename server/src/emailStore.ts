@@ -82,6 +82,20 @@ export async function markNotified(id: string): Promise<void> {
   await pool.query("UPDATE emails SET needs_notification = false WHERE id = $1", [id]);
 }
 
+// Hides emails from the dashboard and the glasses. Gmail is not touched.
+export async function markCleared(ids: string[]): Promise<void> {
+  await pool.query(
+    "UPDATE emails SET cleared = true, needs_notification = false WHERE id = ANY($1)",
+    [ids],
+  );
+}
+
+// Returns the ids that were cleared, out of the ones asked for.
+export async function findCleared(ids: string[]): Promise<string[]> {
+  const { rows } = await pool.query("SELECT id FROM emails WHERE cleared AND id = ANY($1)", [ids]);
+  return rows.map((row) => row.id);
+}
+
 // Postgres text cannot hold the character U+0000, and a stranger wrote these fields.
 function withoutNull(text: string): string {
   return text.replaceAll("\u0000", "");

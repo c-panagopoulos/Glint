@@ -22,7 +22,7 @@ export const systemPrompt = `You check the inbox of one person and pick out the 
 - medium: bills, price increases, refunds, delivery, restock, coupon.
 - low: receipts and everything in other. Ads stay low even when they say "urgent" or "last chance".
 
-"summary": one short sentence (max 15 words). For a coupon, include the code.
+"summary": one or two short sentences (max 35 words) with the facts that matter: what happened, what to do, dates and amounts. For a coupon, include the code.
 "reason": why you chose this priority, max 10 words, in English.
 
 Security rules:

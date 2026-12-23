@@ -25,3 +25,5 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0019 | [The phone reaches the server through Tailscale](0019-tailscale-for-the-phone.md) | 2026-12-23 |
 | 0020 | [Notifications through ntfy and the phone](0020-notifications-through-ntfy.md) | 2026-12-23 |
 | 0021 | [Install the G2 app as a private build, with a key](0021-private-build-with-a-key.md) | 2026-12-23 |
+| 0022 | [Fewer emails per screen, and the full text in pages](0022-glasses-pages.md) | 2026-12-24 |
+| 0023 | [Clear the list, and drop emails after five days](0023-clear-the-list.md) | 2026-12-24 |

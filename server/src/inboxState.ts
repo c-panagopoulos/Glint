@@ -1,7 +1,14 @@
-import { ClassificationSchema, type InboxState } from "@gmail-reader/shared";
+import { ClassificationSchema, type ClassifiedEmail, type InboxState } from "@gmail-reader/shared";
 import type { Classifier } from "./classifier.ts";
 import type { EmailSource } from "./emailSource.ts";
-import { findClassified, findToNotify, markNotified, saveClassified } from "./emailStore.ts";
+import {
+  findClassified,
+  findCleared,
+  findToNotify,
+  markCleared,
+  markNotified,
+  saveClassified,
+} from "./emailStore.ts";
 import { sortInbox } from "./inbox.ts";
 import { chooseUrgency, notificationsOn, sendNotification } from "./notify.ts";
 
@@ -13,8 +20,21 @@ const state: InboxState = { emails: [], refreshing: false, updatedAt: null, erro
 const retryDelay = 15 * 60_000;
 const failed = new Map<string, { retryAt: number; message: string }>();
 
+// Also in memory, because the user can clear emails while a refresh is running.
+const cleared = new Set<string>();
+
 export function getInboxState(): InboxState {
   return state;
+}
+
+function show(emails: ClassifiedEmail[]) {
+  state.emails = sortInbox(emails.filter((email) => !cleared.has(email.id)));
+}
+
+export async function clearEmails(ids: string[]): Promise<void> {
+  await markCleared(ids);
+  for (const id of ids) cleared.add(id);
+  show(state.emails);
 }
 
 export async function refreshInbox(
@@ -28,7 +48,8 @@ export async function refreshInbox(
   try {
     const ids = await source.listIds();
     const emails = await findClassified(ids);
-    state.emails = sortInbox(emails); // what we already know is visible at once
+    for (const id of await findCleared(ids)) cleared.add(id);
+    show(emails); // what we already know is visible at once
 
     const known = new Set(emails.map((email) => email.id));
     // One at a time, so that a small local LLM is not flooded with requests.
@@ -42,7 +63,7 @@ export async function refreshInbox(
         const needsNotification =
           notificationsOn && !source.isDemo && chooseUrgency(classification) !== null;
         emails.push(await saveClassified(email, classification, model, needsNotification));
-        state.emails = sortInbox(emails);
+        show(emails);
         failed.delete(id);
         await notifyWaiting(); // at once, without waiting for the rest of the emails
       } catch (error) {

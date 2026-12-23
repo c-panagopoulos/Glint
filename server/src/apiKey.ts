@@ -14,9 +14,15 @@ export const allowG2App: RequestHandler = (req, res, next) => {
   res.set("Cache-Control", "no-store");
   if (G2_API_KEY === undefined) return next();
 
-  // Before the real request, the browser asks if the Authorization header is allowed.
+  // Before the real request, the browser asks if these headers are allowed. A page that will
+  // not send a key gets no permission, so another website cannot clear the emails.
   if (req.method === "OPTIONS") {
-    res.set({ "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization" });
+    if (/\bauthorization\b/i.test(req.get("Access-Control-Request-Headers") ?? "")) {
+      res.set({
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Headers": "Authorization, Content-Type",
+      });
+    }
     res.sendStatus(204);
     return;
   }

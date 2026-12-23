@@ -84,7 +84,7 @@ export const llmClassifier: Classifier = async (email: Email) => {
     return {
       category: "other",
       priority: "low",
-      summary: cleanLlmText(result.summary),
+      summary: cleanLlmText(result.summary, 300),
       reason: "Ad without a coupon code",
     };
   }
@@ -92,7 +92,7 @@ export const llmClassifier: Classifier = async (email: Email) => {
   return {
     category: result.category,
     priority: result.priority,
-    summary: cleanLlmText(result.summary),
+    summary: cleanLlmText(result.summary, 300),
     reason: cleanLlmText(result.reason),
   };
 };
