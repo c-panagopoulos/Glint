@@ -19,3 +19,4 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0013 | [A general inbox checker with fixed categories](0013-general-inbox-checker.md) | 2026-12-23 |
 | 0014 | [Store results, not email bodies](0014-store-results-not-bodies.md) | 2026-12-23 |
 | 0015 | [Check for new email every minute](0015-check-every-minute.md) | 2026-12-23 |
+| 0016 | [A demo that runs only in the browser](0016-demo-in-the-browser.md) | 2026-12-23 |
