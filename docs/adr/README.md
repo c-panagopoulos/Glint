@@ -21,3 +21,4 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0015 | [Check for new email every minute](0015-check-every-minute.md) | 2026-12-23 |
 | 0016 | [A demo that runs only in the browser](0016-demo-in-the-browser.md) | 2026-12-23 |
 | 0017 | [Tailwind and shadcn/ui for the dashboard](0017-tailwind-and-shadcn.md) | 2026-12-23 |
+| 0018 | [The G2 app as text only, without React](0018-glasses-app.md) | 2026-12-23 |
