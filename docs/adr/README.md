@@ -15,3 +15,4 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0009 | [Block Gemma's thinking token](0009-disable-gemma-thinking.md) | 2026-12-23 |
 | 0010 | [Layered defence against prompt injection](0010-prompt-injection-defence.md) | 2026-12-23 |
 | 0011 | [Keep the G2 app out of the Even Hub store](0011-no-even-hub-store.md) | 2026-12-21 |
+| 0012 | [A dedicated PostgreSQL on the same machine](0012-dedicated-local-postgres.md) | 2026-12-23 |
