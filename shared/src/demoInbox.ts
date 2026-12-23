@@ -1,4 +1,4 @@
-import type { Category, ClassifiedEmail, InboxState, Priority } from "@gmail-reader/shared";
+import type { Category, ClassifiedEmail, InboxState, Priority } from "./email.ts";
 
 // Invented emails with ready answers, so the demo needs no server, Gmail or LLM.
 type DemoEmail = [

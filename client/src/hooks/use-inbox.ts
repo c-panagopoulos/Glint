@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { InboxStateSchema, type InboxState } from "@gmail-reader/shared";
-import { createDemoInbox } from "@/lib/demo-inbox";
+import { createDemoInbox } from "@gmail-reader/shared/demo";
 
 const pollSeconds = 15;
 

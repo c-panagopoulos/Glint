@@ -5,13 +5,16 @@
   "workspaces": [
     "shared",
     "server",
-    "client"
+    "client",
+    "glasses"
   ],
   "scripts": {
     "dev": "npm run dev --workspace server",
     "dev:client": "npm run dev --workspace client",
     "build:client": "npm run build --workspace client",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p client",
+    "dev:glasses": "npm run dev --workspace glasses",
+    "build:glasses": "npm run build --workspace glasses",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p client && tsc --noEmit -p glasses",
     "try:llm": "node --env-file-if-exists=.env server/src/tryLlm.ts",
     "try:injection": "node --env-file-if-exists=.env server/src/tryInjection.ts"
   },
