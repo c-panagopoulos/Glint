@@ -12,3 +12,7 @@ CREATE TABLE IF NOT EXISTS emails (
   model         TEXT NOT NULL,    -- which LLM classified it
   classified_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- True while a notification still has to be sent. Emails from before this column existed
+-- get false, so adding it does not send old news.
+ALTER TABLE emails ADD COLUMN IF NOT EXISTS needs_notification BOOLEAN NOT NULL DEFAULT false;

@@ -38,10 +38,11 @@ export async function saveClassified(
   email: Email,
   classification: Classification,
   model: string,
+  needsNotification: boolean,
 ): Promise<ClassifiedEmail> {
   const { rows } = await pool.query(
-    `INSERT INTO emails (id, sender, subject, received_at, category, priority, summary, reason, model)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+    `INSERT INTO emails (id, sender, subject, received_at, category, priority, summary, reason, model, needs_notification)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
      ON CONFLICT (id) DO UPDATE SET
        category = EXCLUDED.category,
        priority = EXCLUDED.priority,
@@ -60,9 +61,25 @@ export async function saveClassified(
       classification.summary,
       classification.reason,
       model,
+      needsNotification,
     ],
   );
   return toClassifiedEmail(rows[0]);
+}
+
+// Emails that still wait for their notification. After a day it is old news, so we skip it.
+export async function findToNotify(): Promise<ClassifiedEmail[]> {
+  const { rows } = await pool.query(
+    `SELECT id, sender, subject, received_at, category, priority, summary, reason
+     FROM emails
+     WHERE needs_notification AND received_at > now() - interval '1 day'
+     ORDER BY received_at`,
+  );
+  return rows.map(toClassifiedEmail);
+}
+
+export async function markNotified(id: string): Promise<void> {
+  await pool.query("UPDATE emails SET needs_notification = false WHERE id = $1", [id]);
 }
 
 // Postgres text cannot hold the character U+0000, and a stranger wrote these fields.

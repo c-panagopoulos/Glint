@@ -8,6 +8,7 @@ export function gmailSource(auth: OAuth2Client, max: number): EmailSource {
   const api = gmail({ version: "v1", auth });
 
   return {
+    isDemo: false,
     listIds: async () => {
       // Same search syntax as the Gmail search box.
       const { data } = await api.users.messages.list({

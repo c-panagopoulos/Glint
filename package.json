@@ -18,7 +18,8 @@
     "start": "node --env-file=.env server/src/index.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p client && tsc --noEmit -p glasses",
     "try:llm": "node --env-file-if-exists=.env server/src/tryLlm.ts",
-    "try:injection": "node --env-file-if-exists=.env server/src/tryInjection.ts"
+    "try:injection": "node --env-file-if-exists=.env server/src/tryInjection.ts",
+    "try:notify": "node --env-file-if-exists=.env server/src/tryNotify.ts"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
