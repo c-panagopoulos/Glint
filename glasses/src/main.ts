@@ -2,9 +2,19 @@ import { OsEventTypeList, waitForEvenAppBridge } from "@evenrealities/even_hub_s
 import type { ClassifiedEmail, InboxState } from "@gmail-reader/shared";
 import { clearAllItem, createDisplay } from "./display.ts";
 import { clearEmails, loadFullText, loadInbox, needsKey, WrongKeyError } from "./loadInbox.ts";
-import { emailPages, emailScreen, listScreen, messageScreen, type Screen } from "./screen.ts";
+import {
+  confirmScreen,
+  emailPages,
+  emailScreen,
+  listScreen,
+  loadingScreen,
+  messageScreen,
+  type Screen,
+} from "./screen.ts";
 
 const refreshSeconds = 60;
+const dotMs = 500;
+const longWaitMs = 30_000; // after this, the loading text says what we know so far
 
 let inbox: InboxState | null = null;
 let connectionFailed = false;
@@ -12,6 +22,10 @@ let keyMissing = false;
 let clearingFailed = false;
 let selectedId: string | null = null;
 let open = false;
+let loadingFrame = 0; // counts the steps of the moving dots
+// The emails that "Clear all" is asking about, or null when it is not asking.
+let toClear: ClassifiedEmail[] | null = null;
+let clearSelected = false; // Cancel is selected first, so an accidental tap clears nothing
 let page = 0; // of the open email: 0 is the summary, then the full text
 const loadingFailed = "Could not load the full email. Close it and open it to try again.";
 const fullTexts = new Map<string, string>(); // by email id, so opening it again is instant
@@ -29,14 +43,25 @@ function pagesOf(email: ClassifiedEmail): string[] {
   return emailPages(email, fullTexts.get(email.id) ?? null, Date.now());
 }
 
+// True while we wait for the first answer, or for the first check after the server started.
+function isLoading(): boolean {
+  if (keyMissing || connectionFailed) return false;
+  if (inbox === null) return true;
+  return inbox.updatedAt === null && !inbox.error && importantEmails().length === 0;
+}
+
 function currentScreen(): Screen {
   const now = Date.now();
   if (keyMissing) return messageScreen("Key needed", "Enter it in the app on your phone", now);
-  if (inbox === null) {
-    return connectionFailed
-      ? messageScreen("Cannot reach the server", "Trying again every minute", now)
-      : messageScreen("Loading your emails", "", now);
+  if (isLoading()) {
+    return loadingFrame * dotMs < longWaitMs
+      ? loadingScreen(inbox ? "Checking your emails" : "Loading your emails", loadingFrame, now)
+      : messageScreen("Nothing important so far", "Still checking the other emails", now);
   }
+  if (inbox === null) {
+    return messageScreen("Cannot reach the server", "Trying again every minute", now);
+  }
+  if (toClear) return confirmScreen(toClear.length, clearSelected, now);
 
   const emails = importantEmails();
   const problem = connectionFailed
@@ -44,7 +69,6 @@ function currentScreen(): Screen {
     : clearingFailed ? "Could not clear" : inbox.error ? "Last check failed" : "";
   if (emails.length === 0) {
     if (problem) return messageScreen(problem, "Important emails may be missing", now);
-    if (inbox.updatedAt === null) return messageScreen("Checking your emails", "", now);
     return messageScreen("Nothing needs your attention", "", now);
   }
 
@@ -106,6 +130,10 @@ function selectedEmail(): ClassifiedEmail | undefined {
 
 // A swipe turns the page of the open email, or moves the selection in the list.
 function move(step: number) {
+  if (toClear) {
+    clearSelected = step > 0;
+    return;
+  }
   if (open) {
     const email = selectedEmail();
     if (email) page = Math.max(0, Math.min(page + step, pagesOf(email).length - 1));
@@ -126,11 +154,16 @@ function openSelected() {
   void loadText(email);
 }
 
-// Clears what this app has loaded. An email that arrived after that stays.
-async function clearAll() {
-  if (inbox === null) return;
+// Remembers which emails the question is about. One that arrives after that stays.
+function askToClear() {
+  if (!inbox || inbox.emails.length === 0) return;
+  toClear = inbox.emails;
+  clearSelected = false;
+}
+
+async function clearAll(emails: ClassifiedEmail[]) {
   try {
-    inbox = await clearEmails(inbox.emails, key);
+    inbox = await clearEmails(emails, key);
     clearingFailed = false;
     open = false;
   } catch (error) {
@@ -156,7 +189,8 @@ async function loadText(email: ClassifiedEmail) {
 
 bridge.onEvenHubEvent((event) => {
   if (event.menuItemClickEvent?.itemID === clearAllItem) {
-    void clearAll();
+    askToClear();
+    void draw(currentScreen());
     return;
   }
 
@@ -172,10 +206,16 @@ bridge.onEvenHubEvent((event) => {
       move(1);
       break;
     case OsEventTypeList.CLICK_EVENT:
-      openSelected();
+      if (toClear) {
+        if (clearSelected) void clearAll(toClear);
+        toClear = null;
+      } else {
+        openSelected();
+      }
       break;
     case OsEventTypeList.DOUBLE_CLICK_EVENT:
-      if (open) open = false;
+      if (toClear) toClear = null;
+      else if (open) open = false;
       else void bridge.shutDownPageContainer(1); // asks the user before it closes
       break;
     case OsEventTypeList.FOREGROUND_ENTER_EVENT:
@@ -186,6 +226,17 @@ bridge.onEvenHubEvent((event) => {
   }
   void draw(currentScreen());
 });
+
+setInterval(() => {
+  if (!isLoading()) {
+    loadingFrame = 0;
+    return;
+  }
+  loadingFrame++;
+  void draw(currentScreen());
+  // Ask more often while loading, so the first emails appear soon after they are ready.
+  if (inbox && loadingFrame % (5000 / dotMs) === 0) void refresh();
+}, dotMs);
 
 await refresh();
 setInterval(refresh, refreshSeconds * 1000);

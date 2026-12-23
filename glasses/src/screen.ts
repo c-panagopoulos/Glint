@@ -1,3 +1,4 @@
+import { getTextWidth } from "@evenrealities/pretext";
 import type { ClassifiedEmail } from "@gmail-reader/shared";
 import { categoryLabels, priorityLabels, senderName, timeAgo } from "@gmail-reader/shared/format";
 import { cut, firstLines, oneLine, spread, wrap } from "./text.ts";
@@ -113,9 +114,45 @@ export function emailScreen(email: ClassifiedEmail, pages: string[], page: numbe
   ];
 }
 
+// One line of text in the middle of the display.
+function centered(name: string, y: number, content: string, brightness = bright): Area {
+  const fitted = cut(content, textWidth);
+  const x = Math.floor((width - getTextWidth(fitted)) / 2);
+  return { ...text(name, y, lineHeight, fitted, brightness), x, width: width - x };
+}
+
+const middle = 132; // of the space below the header, for one line of text
+
 export function messageScreen(title: string, details: string, now: number): Screen {
+  const areas = [...header("GmailReader", now), centered("message", details ? middle - 14 : middle, title)];
+  if (details) areas.push(centered("details", middle + 16, details, dim));
+  return areas;
+}
+
+// The dots appear one after the other. They are a separate area, so the text stays still
+// and only the dots travel over Bluetooth.
+export function loadingScreen(title: string, frame: number, now: number): Screen {
+  const message = centered("message", middle, `${title}...`);
+  const dotsX = message.x + getTextWidth(title);
   return [
     ...header("GmailReader", now),
-    text("page", headerHeight + 5, height - headerHeight - 5, `${title}\n${details}`),
+    { ...message, content: title, width: dotsX - message.x },
+    { ...message, name: "dots", x: dotsX, width: width - dotsX, content: ".".repeat(frame % 4) },
+  ];
+}
+
+// Asks before clearing the list. Two choices, and the selected one is marked as in the list.
+export function confirmScreen(count: number, clearSelected: boolean, now: number): Screen {
+  const choice = (name: string, y: number, label: string, selected: boolean): Area => ({
+    ...text(name, y, lineHeight, `${selected ? "> " : ""}${label}`, selected ? bright : dim),
+    x: 240,
+    width: width - 240,
+  });
+  return [
+    ...header("Clear all", now),
+    centered("question", 76, count === 1 ? "Clear 1 email from the list?" : `Clear all ${count} emails from the list?`),
+    centered("details", 106, "They stay in Gmail", dim),
+    choice("cancel", 170, "Cancel", !clearSelected),
+    choice("clear", 206, "Clear all", clearSelected),
   ];
 }

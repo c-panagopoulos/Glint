@@ -9,7 +9,7 @@ Emails that were already handled stayed on the glasses and the dashboard until t
 
 ## Decision
 
-- Tap and hold on the glasses opens a menu with "Clear all". It hides the emails from the glasses and the dashboard. Gmail is not touched.
+- Tap and hold on the glasses opens a menu with "Clear all". It hides the emails from the glasses and the dashboard. Gmail is not touched. It asks first, with "Cancel" already selected.
 - The app sends the ids of the emails it has loaded, instead of a plain "clear everything". An email that arrives in the meantime stays.
 - The database marks the emails as cleared and keeps the rows, so the LLM does not classify them again.
 - Emails leave the list by themselves after five days. The limit goes from 20 to 100 emails, so that busy days do not push out older ones earlier.
