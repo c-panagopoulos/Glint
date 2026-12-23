@@ -1,6 +1,6 @@
 # 0008. Classify in the background
 
-- Status: Accepted
+- Status: Superseded by [0015](0015-check-every-minute.md)
 - Date: 2026-12-23
 
 ## Context

@@ -11,8 +11,11 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0005 | [Pass the classifier in as a function](0005-classifier-as-a-parameter.md) | 2026-12-21 |
 | 0006 | [Application code instead of n8n](0006-no-n8n.md) | 2026-12-21 |
 | 0007 | [Read-only Gmail access through OAuth](0007-gmail-read-only-oauth.md) | 2026-12-22 |
-| 0008 | [Classify in the background](0008-background-classification.md) | 2026-12-23 |
+| 0008 | [Classify in the background](0008-background-classification.md) (superseded by 0015) | 2026-12-23 |
 | 0009 | [Block Gemma's thinking token](0009-disable-gemma-thinking.md) | 2026-12-23 |
 | 0010 | [Layered defence against prompt injection](0010-prompt-injection-defence.md) | 2026-12-23 |
 | 0011 | [Keep the G2 app out of the Even Hub store](0011-no-even-hub-store.md) | 2026-12-21 |
 | 0012 | [A dedicated PostgreSQL on the same machine](0012-dedicated-local-postgres.md) | 2026-12-23 |
+| 0013 | [A general inbox checker with fixed categories](0013-general-inbox-checker.md) | 2026-12-23 |
+| 0014 | [Store results, not email bodies](0014-store-results-not-bodies.md) | 2026-12-23 |
+| 0015 | [Check for new email every minute](0015-check-every-minute.md) | 2026-12-23 |
