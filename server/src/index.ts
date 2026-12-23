@@ -1,17 +1,17 @@
 import { randomUUID } from "node:crypto";
 import express from "express";
 import { z } from "zod";
-import { fakeEmails } from "./fakeEmails.ts";
+import { type EmailSource, fakeSource } from "./emailSource.ts";
+import { prepareDatabase } from "./emailStore.ts";
 import { createOAuthClient, getAuthUrl, loadAuthorizedClient, saveTokensFromCode } from "./gmail/auth.ts";
-import { fetchRecentEmails } from "./gmail/fetchEmails.ts";
+import { gmailSource } from "./gmail/fetchEmails.ts";
 import { getInboxState, refreshInbox } from "./inboxState.ts";
-import { llmClassifier } from "./llmClassifier.ts";
+import { llmClassifier, model } from "./llmClassifier.ts";
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
-// Each email takes the LLM a few seconds, so we start with a few.
-const maxEmails = Number(process.env.GMAIL_MAX_EMAILS ?? 5);
-const refreshMinutes = Number(process.env.REFRESH_MINUTES ?? 15);
+const maxEmails = Number(process.env.GMAIL_MAX_EMAILS ?? 20);
+const refreshMinutes = Number(process.env.REFRESH_MINUTES ?? 1);
 
 // The random value of the sign-in that is in progress (see getAuthUrl).
 let pendingState: string | null = null;
@@ -39,20 +39,24 @@ app.get("/auth/google/callback", async (req, res) => {
 });
 
 // Real Gmail when connected, otherwise the fake emails (demo mode).
-async function loadEmails() {
+async function chooseSource(): Promise<EmailSource> {
   const auth = await loadAuthorizedClient();
-  return auth ? fetchRecentEmails(auth, maxEmails) : fakeEmails;
+  return auth ? gmailSource(auth, maxEmails) : fakeSource;
 }
 
+// Runs in the background: nobody waits for it, so it must handle its own errors.
 function refresh() {
-  // Not awaited on purpose: it runs in the background.
-  void refreshInbox(loadEmails, llmClassifier);
+  chooseSource()
+    .then((source) => refreshInbox(source, llmClassifier, model))
+    .catch((error) => console.error("Refresh failed:", error));
 }
 
 // Answers at once with the latest classified emails; the LLM work happens in refresh().
 app.get("/api/emails", (_req, res) => {
   res.json(getInboxState());
 });
+
+await prepareDatabase();
 
 // Only reachable from this container (VS Code forwards the port to your browser).
 app.listen(port, "127.0.0.1", (error) => {

@@ -5,7 +5,7 @@ import { z } from "zod";
 // Read-only: the app can read emails but never send, change or delete them.
 const SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"];
 
-// Temporary home for the tokens until we add Postgres. The folder is in .gitignore.
+// The tokens stay in a file, not in the database: see docs/adr/0014. The folder is in .gitignore.
 const TOKEN_DIR = new URL("../../../.data/", import.meta.url);
 const TOKEN_FILE = new URL("google-tokens.json", TOKEN_DIR);
 

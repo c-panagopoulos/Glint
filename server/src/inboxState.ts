@@ -1,6 +1,8 @@
-import type { ClassifiedEmail, Email } from "@gmail-reader/shared";
+import { ClassificationSchema, type ClassifiedEmail } from "@gmail-reader/shared";
 import type { Classifier } from "./classifier.ts";
-import { classifyInbox, sortInbox } from "./inbox.ts";
+import type { EmailSource } from "./emailSource.ts";
+import { findClassified, saveClassified } from "./emailStore.ts";
+import { sortInbox } from "./inbox.ts";
 
 // What the API returns right away, while classification runs in the background.
 export type InboxState = {
@@ -12,38 +14,64 @@ export type InboxState = {
 
 const state: InboxState = { emails: [], refreshing: false, updatedAt: null, error: null };
 
-// Emails we already classified, by id, so the slow LLM sees each email only once.
-// Kept in memory for now: a restart forgets them. Postgres will replace this.
-const classified = new Map<string, ClassifiedEmail>();
+// Emails that failed, and when to try them again. Without the wait, one broken email
+// would keep the slow LLM busy at every refresh.
+const retryDelay = 15 * 60_000;
+const failed = new Map<string, { retryAt: number; message: string }>();
 
 export function getInboxState(): InboxState {
   return state;
 }
 
 export async function refreshInbox(
-  loadEmails: () => Promise<Email[]>,
+  source: EmailSource,
   classify: Classifier,
+  model: string,
 ): Promise<void> {
   if (state.refreshing) return; // one refresh at a time
   state.refreshing = true;
 
   try {
-    const emails = await loadEmails();
-    const newEmails = emails.filter((email) => !classified.has(email.id));
+    const ids = await source.listIds();
+    const emails = await findClassified(ids);
+    state.emails = sortInbox(emails); // what we already know is visible at once
 
-    for (const email of await classifyInbox(newEmails, classify)) {
-      classified.set(email.id, email);
+    const known = new Set(emails.map((email) => email.id));
+    // One at a time, so that a small local LLM is not flooded with requests.
+    for (const id of ids) {
+      if (known.has(id) || (failed.get(id)?.retryAt ?? 0) > Date.now()) continue;
+
+      try {
+        const email = await source.getEmail(id);
+        // Types disappear at runtime, so Zod checks what the classifier really returned.
+        const classification = ClassificationSchema.parse(await classify(email));
+        emails.push(await saveClassified(email, classification, model));
+        state.emails = sortInbox(emails);
+        failed.delete(id);
+      } catch (error) {
+        // One bad email must not stop the others.
+        failed.set(id, { retryAt: Date.now() + retryDelay, message: toMessage(error) });
+        console.error(`Email ${id} failed:`, error);
+      }
     }
 
-    // Show only the emails that are still in the latest list.
-    state.emails = sortInbox(emails.map((email) => classified.get(email.id)!));
+    // Forget failures of emails that are no longer in the list.
+    for (const id of failed.keys()) if (!ids.includes(id)) failed.delete(id);
+
     state.updatedAt = new Date().toISOString();
-    state.error = null;
+    const [firstFailure] = failed.values();
+    state.error = firstFailure
+      ? `${failed.size} email(s) could not be classified: ${firstFailure.message}`
+      : null;
   } catch (error) {
-    // Keep the last good list and report what went wrong.
-    state.error = error instanceof Error ? error.message : String(error);
+    // Gmail or the database is unavailable: keep the last good list and say what went wrong.
+    state.error = toMessage(error);
     console.error(error);
   } finally {
     state.refreshing = false;
   }
+}
+
+function toMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }

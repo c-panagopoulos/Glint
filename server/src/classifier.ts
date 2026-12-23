@@ -15,6 +15,7 @@ export const fakeClassifier: Classifier = async (email) => {
     const match = keywords[priority].find((word) => text.includes(word));
     if (match) {
       return {
+        category: "other",
         priority,
         summary: email.subject.slice(0, 200),
         reason: `Contains the word "${match}"`,
@@ -23,6 +24,7 @@ export const fakeClassifier: Classifier = async (email) => {
   }
 
   return {
+    category: "other",
     priority: "low",
     summary: email.subject.slice(0, 200),
     reason: "No important keyword found",

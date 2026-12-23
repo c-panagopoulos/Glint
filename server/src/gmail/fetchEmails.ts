@@ -1,25 +1,27 @@
 import { gmail, type gmail_v1 } from "@googleapis/gmail";
 import type { OAuth2Client } from "google-auth-library";
 import { EmailSchema, type Email } from "@gmail-reader/shared";
+import type { EmailSource } from "../emailSource.ts";
+import { htmlToText } from "../htmlToText.ts";
 
-export async function fetchRecentEmails(auth: OAuth2Client, max: number): Promise<Email[]> {
+export function gmailSource(auth: OAuth2Client, max: number): EmailSource {
   const api = gmail({ version: "v1", auth });
 
-  // Same search syntax as the Gmail search box.
-  const list = await api.users.messages.list({
-    userId: "me",
-    q: "in:inbox newer_than:2d",
-    maxResults: max,
-  });
-
-  // The list only has ids, so we ask for each email in full.
-  const emails: Email[] = [];
-  for (const { id } of list.data.messages ?? []) {
-    if (!id) continue;
-    const { data } = await api.users.messages.get({ userId: "me", id, format: "full" });
-    emails.push(toEmail(data));
-  }
-  return emails;
+  return {
+    listIds: async () => {
+      // Same search syntax as the Gmail search box.
+      const { data } = await api.users.messages.list({
+        userId: "me",
+        q: "in:inbox newer_than:2d",
+        maxResults: max,
+      });
+      return (data.messages ?? []).flatMap(({ id }) => id ?? []);
+    },
+    getEmail: async (id) => {
+      const { data } = await api.users.messages.get({ userId: "me", id, format: "full" });
+      return toEmail(data);
+    },
+  };
 }
 
 // Turns Gmail's message format into our own Email type.
@@ -32,20 +34,34 @@ export function toEmail(message: gmail_v1.Schema$Message): Email {
     id: message.id,
     from: header("From") ?? "(unknown sender)",
     subject: header("Subject") || "(no subject)",
-    // HTML-only emails have no plain text part: Gmail's short preview is enough then.
-    body: findPlainText(message.payload) ?? message.snippet ?? "",
+    body: findBody(message.payload) || message.snippet || "",
     receivedAt: new Date(Number(message.internalDate)).toISOString(),
   });
 }
 
-// An email is a tree of parts (text, HTML, attachments). Find the first plain text one.
-function findPlainText(part: gmail_v1.Schema$MessagePart | undefined): string | undefined {
+// Most emails have the same content twice, as plain text and as HTML. Plain text is the
+// easy one, but ads often have only HTML, or a plain text that just says "open in browser".
+function findBody(payload: gmail_v1.Schema$MessagePart | undefined): string {
+  const plain = findPart(payload, "text/plain")?.trim() ?? "";
+  if (plain.length >= 200) return plain;
+
+  const html = findPart(payload, "text/html");
+  const fromHtml = html ? htmlToText(html) : "";
+  return fromHtml.length > plain.length ? fromHtml : plain;
+}
+
+// An email is a tree of parts (text, HTML, attachments). Find the first one of this type.
+function findPart(
+  part: gmail_v1.Schema$MessagePart | undefined,
+  mimeType: string,
+): string | undefined {
   if (!part) return undefined;
-  if (part.mimeType === "text/plain" && part.body?.data) {
+  // A part with a file name is an attachment, not the message itself.
+  if (part.mimeType === mimeType && part.body?.data && !part.filename) {
     return Buffer.from(part.body.data, "base64url").toString("utf8");
   }
   for (const child of part.parts ?? []) {
-    const text = findPlainText(child);
+    const text = findPart(child, mimeType);
     if (text) return text;
   }
   return undefined;

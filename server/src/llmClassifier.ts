@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ClassificationSchema, type Email } from "@gmail-reader/shared";
 import { buildUserMessage, systemPrompt } from "./buildPrompt.ts";
 import type { Classifier } from "./classifier.ts";
+import { mentionsCouponCode } from "./cleanEmailText.ts";
 import { cleanLlmText } from "./textSafety.ts";
 
 // Settings come from the .env file (see .env.example), so no address lives in the code.
@@ -10,7 +11,8 @@ const EnvSchema = z.object({
   LLM_BASE_URL: z.url(),
   LLM_MODEL: z.string().min(1),
 });
-const { LLM_BASE_URL: baseUrl, LLM_MODEL: model } = EnvSchema.parse(process.env);
+const { LLM_BASE_URL: baseUrl, LLM_MODEL } = EnvSchema.parse(process.env);
+export const model = LLM_MODEL;
 
 // Zod 4 turns our schema into JSON Schema. llama.cpp uses it to force the model
 // to answer with exactly these fields: no extra text, no broken JSON.
@@ -76,7 +78,19 @@ export const llmClassifier: Classifier = async (email: Email) => {
 
   // The model returns JSON as text: parse it, then let Zod check the shape.
   const result = ClassificationSchema.parse(JSON.parse(message.content));
+
+  // A sale without a code is just an ad, whatever the model says.
+  if (result.category === "coupon" && !mentionsCouponCode(email)) {
+    return {
+      category: "other",
+      priority: "low",
+      summary: cleanLlmText(result.summary),
+      reason: "Ad without a coupon code",
+    };
+  }
+
   return {
+    category: result.category,
     priority: result.priority,
     summary: cleanLlmText(result.summary),
     reason: cleanLlmText(result.reason),
