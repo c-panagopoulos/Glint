@@ -86,6 +86,7 @@ export const llmClassifier: Classifier = async (email: Email) => {
       priority: "low",
       summary: cleanLlmText(result.summary, 300),
       reason: "Ad without a coupon code",
+      todo: "",
     };
   }
 
@@ -94,5 +95,7 @@ export const llmClassifier: Classifier = async (email: Email) => {
     priority: result.priority,
     summary: cleanLlmText(result.summary, 300),
     reason: cleanLlmText(result.reason),
+    // Unimportant emails never ask for anything, whatever the model says.
+    todo: result.priority === "low" ? "" : cleanLlmText(result.todo.trim(), 120),
   };
 };

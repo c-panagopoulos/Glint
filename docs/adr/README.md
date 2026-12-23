@@ -27,3 +27,4 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0021 | [Install the G2 app as a private build, with a key](0021-private-build-with-a-key.md) | 2026-12-23 |
 | 0022 | [Fewer emails per screen, and the full text in pages](0022-glasses-pages.md) | 2026-12-24 |
 | 0023 | [Clear the list, and drop emails after five days](0023-clear-the-list.md) | 2026-12-24 |
+| 0024 | [A to-do list from the emails](0024-to-do-list.md) | 2026-12-24 |

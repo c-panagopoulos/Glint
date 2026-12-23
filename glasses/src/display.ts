@@ -8,7 +8,7 @@ import {
   TextContainerUpgrade,
   type EvenAppBridge,
 } from "@evenrealities/even_hub_sdk";
-import type { Area, Screen } from "./screen.ts";
+import { frameBorder, framePadding, type Area, type Screen } from "./screen.ts";
 
 // The menu that opens with tap and hold.
 export const clearAllItem = 1;
@@ -32,7 +32,13 @@ function toPage(screen: Screen) {
           content: area.content || " ",
           textColor: area.brightness,
           // The SDK has no lines, but a border around almost nothing looks like one.
-          ...(area.isLine && { borderWidth: 1, borderColor: 8 }),
+          ...(area.kind === "line" && { borderWidth: 1, borderColor: 8 }),
+          ...(area.kind === "frame" && {
+            borderWidth: frameBorder,
+            borderColor: 15,
+            borderRadius: 8,
+            paddingLength: framePadding,
+          }),
           // Exactly one area must receive the touches.
           isEventCapture: area.name === "touch" ? 1 : 0,
         }),

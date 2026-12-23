@@ -20,3 +20,14 @@ ALTER TABLE emails ADD COLUMN IF NOT EXISTS needs_notification BOOLEAN NOT NULL 
 -- True when the user cleared the email from the dashboard and the glasses. The row stays,
 -- so the LLM does not have to classify the email again.
 ALTER TABLE emails ADD COLUMN IF NOT EXISTS cleared BOOLEAN NOT NULL DEFAULT false;
+
+-- What the LLM suggests that the user should do. Empty when there is nothing to do.
+ALTER TABLE emails ADD COLUMN IF NOT EXISTS todo TEXT NOT NULL DEFAULT '';
+
+-- The suggestions that the user accepted. They stay after the email has left the list.
+CREATE TABLE IF NOT EXISTS todos (
+  email_id TEXT PRIMARY KEY REFERENCES emails (id),
+  text     TEXT NOT NULL,
+  added_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  done     BOOLEAN NOT NULL DEFAULT false
+);

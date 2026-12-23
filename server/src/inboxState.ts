@@ -2,9 +2,12 @@ import { ClassificationSchema, type ClassifiedEmail, type InboxState } from "@gm
 import type { Classifier } from "./classifier.ts";
 import type { EmailSource } from "./emailSource.ts";
 import {
+  addTodo,
   findClassified,
   findCleared,
+  findTodos,
   findToNotify,
+  finishTodo,
   markCleared,
   markNotified,
   saveClassified,
@@ -13,7 +16,13 @@ import { sortInbox } from "./inbox.ts";
 import { chooseUrgency, notificationsOn, sendNotification } from "./notify.ts";
 
 // What the API returns right away, while classification runs in the background.
-const state: InboxState = { emails: [], refreshing: false, updatedAt: null, error: null };
+const state: InboxState = {
+  emails: [],
+  todos: [],
+  refreshing: false,
+  updatedAt: null,
+  error: null,
+};
 
 // Emails that failed, and when to try them again. Without the wait, one broken email
 // would keep the slow LLM busy at every refresh.
@@ -37,6 +46,18 @@ export async function clearEmails(ids: string[]): Promise<void> {
   show(state.emails);
 }
 
+// False when the email has nothing to add.
+export async function acceptTodo(emailId: string): Promise<boolean> {
+  const added = await addTodo(emailId);
+  state.todos = await findTodos();
+  return added;
+}
+
+export async function completeTodo(emailId: string): Promise<void> {
+  await finishTodo(emailId);
+  state.todos = await findTodos();
+}
+
 export async function refreshInbox(
   source: EmailSource,
   classify: Classifier,
@@ -46,6 +67,7 @@ export async function refreshInbox(
   state.refreshing = true;
 
   try {
+    state.todos = await findTodos(); // first, so they appear even when Gmail does not answer
     const ids = await source.listIds();
     const emails = await findClassified(ids);
     for (const id of await findCleared(ids)) cleared.add(id);

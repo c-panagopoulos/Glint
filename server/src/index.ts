@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { ClearEmailsSchema } from "@gmail-reader/shared";
+import { ClearEmailsSchema, TodoRequestSchema } from "@gmail-reader/shared";
 import { z } from "zod";
 import { allowG2App } from "./apiKey.ts";
 import { type EmailSource, fakeSource } from "./emailSource.ts";
@@ -9,7 +9,7 @@ import { cleanEmailText } from "./cleanEmailText.ts";
 import { findClassified, prepareDatabase } from "./emailStore.ts";
 import { createOAuthClient, getAuthUrl, loadAuthorizedClient, saveTokensFromCode } from "./gmail/auth.ts";
 import { gmailSource } from "./gmail/fetchEmails.ts";
-import { clearEmails, getInboxState, refreshInbox } from "./inboxState.ts";
+import { acceptTodo, clearEmails, completeTodo, getInboxState, refreshInbox } from "./inboxState.ts";
 import { llmClassifier, model } from "./llmClassifier.ts";
 
 const app = express();
@@ -71,6 +71,31 @@ app.post("/api/emails/clear", express.json(), async (req, res) => {
     return;
   }
   await clearEmails(body.data.ids);
+  res.json(getInboxState());
+});
+
+// Adds the suggestion of an email to the to-do list. The text comes from our database and
+// not from the request, so only what the LLM check produced can enter the list.
+app.post("/api/todos", express.json(), async (req, res) => {
+  const body = TodoRequestSchema.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: "Send the emailId as JSON" });
+    return;
+  }
+  if (!(await acceptTodo(body.data.emailId))) {
+    res.status(404).json({ error: "This email has no to-do" });
+    return;
+  }
+  res.json(getInboxState());
+});
+
+app.post("/api/todos/done", express.json(), async (req, res) => {
+  const body = TodoRequestSchema.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: "Send the emailId as JSON" });
+    return;
+  }
+  await completeTodo(body.data.emailId);
   res.json(getInboxState());
 });
 

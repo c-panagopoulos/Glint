@@ -1,15 +1,28 @@
 import { OsEventTypeList, waitForEvenAppBridge } from "@evenrealities/even_hub_sdk";
-import type { ClassifiedEmail, InboxState } from "@gmail-reader/shared";
+import type { ClassifiedEmail, InboxState, Todo } from "@gmail-reader/shared";
 import { clearAllItem, createDisplay } from "./display.ts";
-import { clearEmails, loadFullText, loadInbox, needsKey, WrongKeyError } from "./loadInbox.ts";
+import {
+  addTodo,
+  clearEmails,
+  finishTodo,
+  loadFullText,
+  loadInbox,
+  needsKey,
+  WrongKeyError,
+} from "./loadInbox.ts";
 import {
   confirmScreen,
-  emailPages,
+  emailRow,
   emailScreen,
   listScreen,
   loadingScreen,
   messageScreen,
+  textPages,
+  todoRow,
+  todoScreen,
   type Screen,
+  type Tab,
+  type Tabs,
 } from "./screen.ts";
 
 const refreshSeconds = 60;
@@ -19,14 +32,16 @@ const longWaitMs = 30_000; // after this, the loading text says what we know so 
 let inbox: InboxState | null = null;
 let connectionFailed = false;
 let keyMissing = false;
-let clearingFailed = false;
-let selectedId: string | null = null;
-let open = false;
-let loadingFrame = 0; // counts the steps of the moving dots
+let actionFailed = ""; // e.g. "Could not clear", shown until the next refresh
+let tab: Tab = "mail";
+let tabsSelected = false; // the top row is selected, and not an email or a to-do
+const selectedIds: Record<Tab, string | null> = { mail: null, todo: null };
+let open = false; // the selected email or to-do fills the screen
+let page = 0; // of the open email: 0 is the summary, then the full text
+let secondSelected = false; // in a question with two choices. The first one changes nothing.
 // The emails that "Clear all" is asking about, or null when it is not asking.
 let toClear: ClassifiedEmail[] | null = null;
-let clearSelected = false; // Cancel is selected first, so an accidental tap clears nothing
-let page = 0; // of the open email: 0 is the summary, then the full text
+let loadingFrame = 0; // counts the steps of the moving dots
 const loadingFailed = "Could not load the full email. Close it and open it to try again.";
 const fullTexts = new Map<string, string>(); // by email id, so opening it again is instant
 
@@ -34,13 +49,31 @@ function importantEmails(): ClassifiedEmail[] {
   return (inbox?.emails ?? []).filter((email) => email.classification.priority !== "low");
 }
 
-// New emails move the others, so we remember which email is selected, not its position.
-function selectedIndex(emails: ClassifiedEmail[]): number {
-  return Math.max(0, emails.findIndex((email) => email.id === selectedId));
+function idsOf(name: Tab): string[] {
+  return name === "mail"
+    ? importantEmails().map((email) => email.id)
+    : (inbox?.todos ?? []).map((todo) => todo.emailId);
+}
+
+// New emails move the others, so we remember which one is selected, not its position.
+function selectedIndex(name: Tab): number {
+  return Math.max(0, idsOf(name).indexOf(selectedIds[name] ?? ""));
+}
+
+function selectedEmail(): ClassifiedEmail | undefined {
+  return tab === "mail" ? importantEmails()[selectedIndex("mail")] : undefined;
+}
+
+function selectedTodo(): Todo | undefined {
+  return tab === "todo" ? inbox?.todos[selectedIndex("todo")] : undefined;
 }
 
 function pagesOf(email: ClassifiedEmail): string[] {
-  return emailPages(email, fullTexts.get(email.id) ?? null, Date.now());
+  return textPages(fullTexts.get(email.id) ?? null);
+}
+
+function isAdded(email: ClassifiedEmail): boolean {
+  return inbox?.todos.some((todo) => todo.emailId === email.id) ?? false;
 }
 
 // True while we wait for the first answer, or for the first check after the server started.
@@ -50,34 +83,60 @@ function isLoading(): boolean {
   return inbox.updatedAt === null && !inbox.error && importantEmails().length === 0;
 }
 
+function currentTabs(): Tabs {
+  const label = (name: Tab, title: string) => {
+    const count = idsOf(name).length;
+    const position = name === tab && !tabsSelected && count > 0 ? `${selectedIndex(name) + 1}/` : "";
+    return `${title} ${position}${count}`;
+  };
+  return {
+    open: tab,
+    selected: tabsSelected || idsOf(tab).length === 0, // an empty tab has nothing else to select
+    mail: label("mail", "Mail"),
+    todo: label("todo", "To do"),
+    problem: connectionFailed
+      ? "No connection"
+      : actionFailed || (inbox?.error ? "Last check failed" : ""),
+  };
+}
+
 function currentScreen(): Screen {
   const now = Date.now();
   if (keyMissing) return messageScreen("Key needed", "Enter it in the app on your phone", now);
-  if (isLoading()) {
-    return loadingFrame * dotMs < longWaitMs
-      ? loadingScreen(inbox ? "Checking your emails" : "Loading your emails", loadingFrame, now)
-      : messageScreen("Nothing important so far", "Still checking the other emails", now);
-  }
   if (inbox === null) {
-    return messageScreen("Cannot reach the server", "Trying again every minute", now);
+    return connectionFailed
+      ? messageScreen("Cannot reach the server", "Trying again every minute", now)
+      : loadingScreen("Loading your emails", loadingFrame, now);
   }
-  if (toClear) return confirmScreen(toClear.length, clearSelected, now);
+  if (toClear) return confirmScreen(toClear.length, secondSelected, now);
 
-  const emails = importantEmails();
-  const problem = connectionFailed
-    ? "No connection"
-    : clearingFailed ? "Could not clear" : inbox.error ? "Last check failed" : "";
-  if (emails.length === 0) {
-    if (problem) return messageScreen(problem, "Important emails may be missing", now);
-    return messageScreen("Nothing needs your attention", "", now);
+  const tabs = currentTabs();
+  const index = tabsSelected ? -1 : selectedIndex(tab);
+
+  if (tab === "todo") {
+    const todo = selectedTodo();
+    if (!todo) return messageScreen("Nothing to do", "Open an email and tap to add its to-do", now, tabs);
+    if (open) return todoScreen(todo, secondSelected, `${index + 1}/${inbox.todos.length}`, now);
+    return listScreen(tabs, inbox.todos.map((row, i) => todoRow(row, i === index, now)), index, now);
   }
 
-  const index = selectedIndex(emails);
-  const email = emails[index]!;
-  if (!open || email.id !== selectedId) return listScreen(emails, index, problem, now);
-
-  const pages = pagesOf(email);
-  return emailScreen(email, pages, Math.min(page, pages.length - 1), now);
+  const email = selectedEmail();
+  if (!email) {
+    if (isLoading()) {
+      return loadingFrame * dotMs < longWaitMs
+        ? loadingScreen("Checking your emails", loadingFrame, now, tabs)
+        : messageScreen("Nothing important so far", "Still checking the other emails", now, tabs);
+    }
+    return tabs.problem
+      ? messageScreen(tabs.problem, "Important emails may be missing", now, tabs)
+      : messageScreen("Nothing needs your attention", "", now, tabs);
+  }
+  if (open) {
+    const pages = pagesOf(email);
+    const status = isAdded(email) ? "Added" : actionFailed || "Tap to add";
+    return emailScreen(email, pages, Math.min(page, pages.length), status, now);
+  }
+  return listScreen(tabs, importantEmails().map((row, i) => emailRow(row, i === index, now)), index, now);
 }
 
 const bridge = await waitForEvenAppBridge();
@@ -100,14 +159,13 @@ keyForm.addEventListener("submit", async (event) => {
 });
 
 async function refresh() {
-  clearingFailed = false;
+  actionFailed = "";
   try {
     if (needsKey && !key) throw new WrongKeyError();
     inbox = await loadInbox(key);
     connectionFailed = false;
     keyMissing = false;
-    // The open email is gone: go back to the list instead of opening another one.
-    if (!importantEmails().some((email) => email.id === selectedId)) open = false;
+    closeIfGone();
   } catch (error) {
     if (error instanceof WrongKeyError) {
       keyMissing = true;
@@ -123,35 +181,65 @@ async function refresh() {
   void draw(currentScreen());
 }
 
-function selectedEmail(): ClassifiedEmail | undefined {
-  const emails = importantEmails();
-  return emails[selectedIndex(emails)];
+// What was open has left the list: go back instead of opening another one in its place.
+function closeIfGone() {
+  if (!idsOf(tab).includes(selectedIds[tab] ?? "")) open = false;
 }
 
-// A swipe turns the page of the open email, or moves the selection in the list.
+// A swipe changes the choice, turns the page of the open email, or moves the selection.
+// Above the first row of the list are the tabs.
 function move(step: number) {
-  if (toClear) {
-    clearSelected = step > 0;
+  if (toClear || (open && tab === "todo")) {
+    secondSelected = step > 0;
     return;
   }
   if (open) {
     const email = selectedEmail();
-    if (email) page = Math.max(0, Math.min(page + step, pagesOf(email).length - 1));
+    if (email) page = Math.max(0, Math.min(page + step, pagesOf(email).length));
     return;
   }
-  const emails = importantEmails();
-  const next = emails[selectedIndex(emails) + step];
-  if (next) selectedId = next.id;
+  const ids = idsOf(tab);
+  const next = tabsSelected ? step - 1 : selectedIndex(tab) + step;
+  if (next < 0) {
+    tabsSelected = true;
+  } else if (next < ids.length) {
+    tabsSelected = false;
+    selectedIds[tab] = ids[next]!;
+  }
 }
 
-// A tap only opens. Going back needs a double tap, so an accidental tap does not close the email.
-function openSelected() {
+function tap() {
+  if (toClear) {
+    const emails = toClear;
+    toClear = null;
+    if (secondSelected) void change("Could not clear", () => clearEmails(emails, key));
+    return;
+  }
+
   const email = selectedEmail();
-  if (!email || open) return;
+  const todo = selectedTodo();
+  if (open) {
+    // Going back from an email needs a double tap, so a tap by accident does not close it.
+    if (email && page === 0 && email.classification.todo && !isAdded(email)) {
+      void change("Could not add", () => addTodo(email, key));
+    }
+    if (todo) {
+      open = false;
+      if (secondSelected) void change("Could not save", () => finishTodo(todo, key));
+    }
+    return;
+  }
+
+  if (tabsSelected || (!email && !todo)) {
+    tab = tab === "mail" ? "todo" : "mail";
+    tabsSelected = true; // another tap goes back
+    return;
+  }
   open = true;
   page = 0;
-  selectedId = email.id;
-  void loadText(email);
+  secondSelected = false;
+  selectedIds[tab] = idsOf(tab)[selectedIndex(tab)]!;
+  if (email) void loadText(email);
 }
 
 // Only the emails that the glasses show. One that arrives after the question stays.
@@ -159,18 +247,19 @@ function askToClear() {
   const emails = importantEmails();
   if (emails.length === 0) return;
   toClear = emails;
-  clearSelected = false;
+  secondSelected = false;
 }
 
-async function clearAll(emails: ClassifiedEmail[]) {
+// Sends a change to the server, which answers with the new lists.
+async function change(failure: string, send: () => Promise<InboxState>) {
   try {
-    inbox = await clearEmails(emails, key);
-    clearingFailed = false;
-    open = false;
+    inbox = await send();
+    actionFailed = "";
+    closeIfGone();
   } catch (error) {
-    console.error("Clearing failed:", error);
+    console.error(`${failure}:`, error);
     await refresh(); // shows if the connection or the key is the problem
-    clearingFailed = true;
+    actionFailed = failure;
   }
   void draw(currentScreen());
 }
@@ -207,12 +296,7 @@ bridge.onEvenHubEvent((event) => {
       move(1);
       break;
     case OsEventTypeList.CLICK_EVENT:
-      if (toClear) {
-        if (clearSelected) void clearAll(toClear);
-        toClear = null;
-      } else {
-        openSelected();
-      }
+      tap();
       break;
     case OsEventTypeList.DOUBLE_CLICK_EVENT:
       if (toClear) toClear = null;

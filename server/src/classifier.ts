@@ -19,6 +19,7 @@ export const fakeClassifier: Classifier = async (email) => {
         priority,
         summary: email.subject.slice(0, 200),
         reason: `Contains the word "${match}"`,
+        todo: "",
       };
     }
   }
@@ -28,5 +29,6 @@ export const fakeClassifier: Classifier = async (email) => {
     priority: "low",
     summary: email.subject.slice(0, 200),
     reason: "No important keyword found",
+    todo: "",
   };
 };

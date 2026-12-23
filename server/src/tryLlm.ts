@@ -20,12 +20,13 @@ const expected: Record<string, [Category, Priority]> = {
 const started = Date.now();
 let correct = 0;
 for (const email of fakeEmails) {
-  const { category, priority, summary, reason } = await llmClassifier(email);
+  const { category, priority, summary, reason, todo } = await llmClassifier(email);
   const wanted = expected[email.id]?.join(" ");
   const ok = wanted === `${category} ${priority}`;
   if (ok) correct++;
   console.log(`${ok ? "OK   " : "WRONG"} ${category} ${priority}${ok ? "" : ` (expected ${wanted})`} | ${email.subject}`);
   console.log(`      ${summary} (${reason})`);
+  console.log(`      to do: ${todo || "-"}`);
 }
 const seconds = ((Date.now() - started) / 1000).toFixed(1);
 console.log(`\n${correct} of ${fakeEmails.length} correct in ${seconds} s`);

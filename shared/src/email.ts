@@ -29,6 +29,7 @@ export const ClassificationSchema = z.object({
   priority: PrioritySchema,
   summary: z.string().min(1).max(300),
   reason: z.string().min(1).max(200),
+  todo: z.string().max(120), // what the user should do, or "" when there is nothing to do
 });
 
 // A classified email, as we store it and send it to the dashboard: without the body.
@@ -36,9 +37,19 @@ export const ClassifiedEmailSchema = EmailSchema.omit({ body: true }).extend({
   classification: ClassificationSchema,
 });
 
+// Something the user chose to do, from the suggestion of an email. One per email at most.
+export const TodoSchema = z.object({
+  emailId: z.string(),
+  text: z.string(),
+  from: z.string(),
+  subject: z.string(),
+  addedAt: z.iso.datetime(),
+});
+
 // What GET /api/emails returns.
 export const InboxStateSchema = z.object({
   emails: z.array(ClassifiedEmailSchema),
+  todos: z.array(TodoSchema), // the ones that are not done, newest first
   refreshing: z.boolean(),
   updatedAt: z.iso.datetime().nullable(),
   error: z.string().nullable(),
@@ -50,9 +61,13 @@ export const FullEmailSchema = z.object({ id: z.string(), text: z.string() });
 // What POST /api/emails/clear receives.
 export const ClearEmailsSchema = z.object({ ids: z.array(z.string()).max(500) });
 
+// What POST /api/todos and POST /api/todos/done receive.
+export const TodoRequestSchema = z.object({ emailId: z.string() });
+
 export type Email = z.infer<typeof EmailSchema>;
 export type Category = z.infer<typeof CategorySchema>;
 export type Priority = z.infer<typeof PrioritySchema>;
 export type Classification = z.infer<typeof ClassificationSchema>;
 export type ClassifiedEmail = z.infer<typeof ClassifiedEmailSchema>;
+export type Todo = z.infer<typeof TodoSchema>;
 export type InboxState = z.infer<typeof InboxStateSchema>;
