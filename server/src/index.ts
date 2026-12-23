@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import { z } from "zod";
 import { type EmailSource, fakeSource } from "./emailSource.ts";
@@ -56,9 +57,15 @@ app.get("/api/emails", (_req, res) => {
   res.json(getInboxState());
 });
 
+// The built pages (npm run build), on the same address as the API: the phone needs one
+// address only, and no CORS. During development Vite serves them instead.
+const folder = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+app.use("/g2", express.static(folder("../../glasses/dist")));
+app.use(express.static(folder("../../client/dist")));
+
 await prepareDatabase();
 
-// Only reachable from this container (VS Code forwards the port to your browser).
+// Only reachable from this machine. Tailscale passes requests on to it: see docs/adr/0019.
 app.listen(port, "127.0.0.1", (error) => {
   if (error) throw error;
   console.log(`Server running on http://localhost:${port}`);
