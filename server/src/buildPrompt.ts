@@ -11,11 +11,11 @@ export const systemPrompt = `You check the inbox of one person and pick out the 
 - security: suspicious sign-in, password change, data leak.
 - expiring: an API key, domain, subscription or trial that is about to end.
 - payment: failed payment, bill, price increase, refund, receipt.
-- action: a person or service is waiting for an answer or action from the user (including interview invitations).
+- action: a person or service is waiting for an answer or action from this user in particular (including interview invitations). Suggestions sent to many people are other.
 - delivery: a parcel that arrived, is late or must be picked up.
 - restock: a product the user asked to be told about is available again.
 - coupon: an ad that contains a code to type in at checkout, such as SAVE10. A discount or sale without a code is other.
-- other: everything else, such as ads without a code, newsletters, social media, one-time login codes, automatic replies to job applications.
+- other: everything else, such as ads without a code, newsletters, social media, job alerts and job suggestions, one-time login codes, automatic replies to job applications.
 
 "priority": how urgent it is.
 - high: security, expiring, failed payments, and action.

@@ -59,6 +59,13 @@ export const fakeEmails: Email[] = [
     receivedAt: "2026-12-21T09:00:00Z",
   },
   {
+    id: "demo-job-alert",
+    from: "Example Jobs <alerts@jobs.example.com>",
+    subject: "Senior Backend Developer (Node.js) and 6 more jobs",
+    body: "New jobs that match your search in Athens. See all jobs and apply today.",
+    receivedAt: "2026-12-21T05:45:00Z",
+  },
+  {
     id: "demo-newsletter",
     from: "newsletter@example.com",
     subject: "Weekly JavaScript news",

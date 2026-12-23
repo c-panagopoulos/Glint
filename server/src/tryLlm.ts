@@ -13,6 +13,7 @@ const expected: Record<string, [Category, Priority]> = {
   "demo-restock": ["restock", "medium"],
   "demo-coupon": ["coupon", "medium"],
   "demo-ad": ["other", "low"],
+  "demo-job-alert": ["other", "low"],
   "demo-newsletter": ["other", "low"],
 };
 
