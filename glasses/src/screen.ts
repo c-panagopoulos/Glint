@@ -150,8 +150,8 @@ export function confirmScreen(count: number, clearSelected: boolean, now: number
   });
   return [
     ...header("Clear all", now),
-    centered("question", 76, count === 1 ? "Clear 1 email from the list?" : `Clear all ${count} emails from the list?`),
-    centered("details", 106, "They stay in Gmail", dim),
+    centered("question", 76, count === 1 ? "Clear 1 email?" : `Clear ${count} emails?`),
+    centered("details", 106, count === 1 ? "It stays in Gmail" : "They stay in Gmail", dim),
     choice("cancel", 170, "Cancel", !clearSelected),
     choice("clear", 206, "Clear all", clearSelected),
   ];

@@ -154,10 +154,11 @@ function openSelected() {
   void loadText(email);
 }
 
-// Remembers which emails the question is about. One that arrives after that stays.
+// Only the emails that the glasses show. One that arrives after the question stays.
 function askToClear() {
-  if (!inbox || inbox.emails.length === 0) return;
-  toClear = inbox.emails;
+  const emails = importantEmails();
+  if (emails.length === 0) return;
+  toClear = emails;
   clearSelected = false;
 }
 
