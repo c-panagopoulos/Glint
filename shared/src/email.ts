@@ -36,8 +36,17 @@ export const ClassifiedEmailSchema = EmailSchema.omit({ body: true }).extend({
   classification: ClassificationSchema,
 });
 
+// What GET /api/emails returns.
+export const InboxStateSchema = z.object({
+  emails: z.array(ClassifiedEmailSchema),
+  refreshing: z.boolean(),
+  updatedAt: z.iso.datetime().nullable(),
+  error: z.string().nullable(),
+});
+
 export type Email = z.infer<typeof EmailSchema>;
 export type Category = z.infer<typeof CategorySchema>;
 export type Priority = z.infer<typeof PrioritySchema>;
 export type Classification = z.infer<typeof ClassificationSchema>;
 export type ClassifiedEmail = z.infer<typeof ClassifiedEmailSchema>;
+export type InboxState = z.infer<typeof InboxStateSchema>;

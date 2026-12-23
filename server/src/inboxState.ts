@@ -1,17 +1,10 @@
-import { ClassificationSchema, type ClassifiedEmail } from "@gmail-reader/shared";
+import { ClassificationSchema, type InboxState } from "@gmail-reader/shared";
 import type { Classifier } from "./classifier.ts";
 import type { EmailSource } from "./emailSource.ts";
 import { findClassified, saveClassified } from "./emailStore.ts";
 import { sortInbox } from "./inbox.ts";
 
 // What the API returns right away, while classification runs in the background.
-export type InboxState = {
-  emails: ClassifiedEmail[];
-  refreshing: boolean;
-  updatedAt: string | null;
-  error: string | null;
-};
-
 const state: InboxState = { emails: [], refreshing: false, updatedAt: null, error: null };
 
 // Emails that failed, and when to try them again. Without the wait, one broken email
