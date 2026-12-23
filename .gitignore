@@ -162,3 +162,7 @@ vite.config.ts.timestamp-*
 notes/
 # Local app data (OAuth tokens), never commit
 .data/
+
+# The G2 app for the phone: its files contain the address of the server
+glasses/build/
+*.ehpk

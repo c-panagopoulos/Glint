@@ -1,13 +1,14 @@
 import { OsEventTypeList, waitForEvenAppBridge } from "@evenrealities/even_hub_sdk";
 import type { ClassifiedEmail, InboxState } from "@gmail-reader/shared";
 import { createDisplay } from "./display.ts";
-import { loadInbox } from "./loadInbox.ts";
+import { loadInbox, needsKey, WrongKeyError } from "./loadInbox.ts";
 import { emailScreen, listScreen, messageScreen, type Screen } from "./screen.ts";
 
 const refreshSeconds = 60;
 
 let inbox: InboxState | null = null;
 let connectionFailed = false;
+let keyMissing = false;
 let selectedId: string | null = null;
 let open = false;
 
@@ -21,6 +22,7 @@ function selectedIndex(emails: ClassifiedEmail[]): number {
 }
 
 function currentScreen(): Screen {
+  if (keyMissing) return messageScreen("Key needed", "Enter it in the app on your phone");
   if (inbox === null) {
     return connectionFailed
       ? messageScreen("Cannot reach the server", "Trying again every minute")
@@ -44,18 +46,43 @@ function currentScreen(): Screen {
 
 const bridge = await waitForEvenAppBridge();
 const draw = await createDisplay(bridge, currentScreen());
-document.getElementById("status")!.textContent = "Running on your glasses.";
+
+const status = document.getElementById("status")!;
+const keyForm = document.getElementById("key-form") as HTMLFormElement;
+const keyInput = document.getElementById("key") as HTMLInputElement;
+
+// The key is typed once on the phone and kept by the Even app. It is not in the package,
+// because the package is uploaded to Even.
+let key = needsKey ? await bridge.getLocalStorage("apiKey") : "";
+
+keyForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  key = keyInput.value.trim();
+  keyInput.value = "";
+  await bridge.setLocalStorage("apiKey", key);
+  await refresh();
+});
 
 async function refresh() {
   try {
-    inbox = await loadInbox();
+    if (needsKey && !key) throw new WrongKeyError();
+    inbox = await loadInbox(key);
     connectionFailed = false;
+    keyMissing = false;
     // The open email is gone: go back to the list instead of opening another one.
     if (!importantEmails().some((email) => email.id === selectedId)) open = false;
   } catch (error) {
-    console.error("Loading failed:", error);
-    connectionFailed = true;
+    if (error instanceof WrongKeyError) {
+      keyMissing = true;
+    } else {
+      console.error("Loading failed:", error);
+      connectionFailed = true;
+    }
   }
+  keyForm.hidden = !keyMissing;
+  status.textContent = keyMissing
+    ? key ? "The server did not accept this key." : "Enter the key of your server."
+    : connectionFailed ? "Cannot reach your server." : "Running on your glasses.";
   draw(currentScreen());
 }
 

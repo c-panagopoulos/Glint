@@ -14,6 +14,7 @@
     "build:client": "npm run build --workspace client",
     "dev:glasses": "npm run dev --workspace glasses",
     "build:glasses": "npm run build --workspace glasses",
+    "pack:glasses": "node --env-file=.env glasses/pack.ts",
     "build": "npm run build:client && npm run build:glasses",
     "start": "node --env-file=.env server/src/index.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p client && tsc --noEmit -p glasses",

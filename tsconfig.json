@@ -11,5 +11,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["shared/src", "server/src"]
+  "include": ["shared/src", "server/src", "glasses/pack.ts"]
 }

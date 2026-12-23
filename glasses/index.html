@@ -9,12 +9,20 @@
       body { margin: 0; padding: 32px 20px; }
       h1 { font-size: 1.5rem; margin: 0 0 8px; }
       p { margin: 0 0 16px; }
+      label { display: block; font-weight: 600; margin-bottom: 6px; }
+      input, button { font: inherit; padding: 10px 12px; box-sizing: border-box; }
+      input { width: 100%; margin-bottom: 10px; }
     </style>
   </head>
   <body>
     <!-- This page is what the phone shows. The glasses are drawn by src/main.ts. -->
     <h1>GmailReader</h1>
     <p id="status">Waiting for the Even Realities app. Open this page from there.</p>
+    <form id="key-form" hidden>
+      <label for="key">Key of your server (G2_API_KEY)</label>
+      <input id="key" type="password" autocomplete="off" required />
+      <button>Save</button>
+    </form>
     <p>Swipe to choose an email, tap to open or close it, double tap to go back or leave.</p>
     <script type="module" src="/src/main.ts"></script>
   </body>

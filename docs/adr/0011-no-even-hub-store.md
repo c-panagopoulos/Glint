@@ -1,6 +1,6 @@
 # 0011. Keep the G2 app out of the Even Hub store
 
-- Status: Accepted
+- Status: Accepted, changed by [0021](0021-private-build-with-a-key.md)
 - Date: 2026-12-21
 
 ## Context

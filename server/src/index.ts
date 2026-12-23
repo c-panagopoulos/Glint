@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { z } from "zod";
+import { allowG2App } from "./apiKey.ts";
 import { type EmailSource, fakeSource } from "./emailSource.ts";
 import { prepareDatabase } from "./emailStore.ts";
 import { createOAuthClient, getAuthUrl, loadAuthorizedClient, saveTokensFromCode } from "./gmail/auth.ts";
@@ -51,6 +52,8 @@ function refresh() {
     .then((source) => refreshInbox(source, llmClassifier, model))
     .catch((error) => console.error("Refresh failed:", error));
 }
+
+app.use("/api", allowG2App);
 
 // Answers at once with the latest classified emails; the LLM work happens in refresh().
 app.get("/api/emails", (_req, res) => {

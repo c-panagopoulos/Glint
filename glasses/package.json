@@ -13,6 +13,7 @@
     "@gmail-reader/shared": "0.1.0"
   },
   "devDependencies": {
+    "@evenrealities/evenhub-cli": "^0.3.1",
     "vite": "^8.4.5"
   }
 }

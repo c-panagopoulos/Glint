@@ -24,3 +24,4 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0018 | [The G2 app as text only, without React](0018-glasses-app.md) | 2026-12-23 |
 | 0019 | [The phone reaches the server through Tailscale](0019-tailscale-for-the-phone.md) | 2026-12-23 |
 | 0020 | [Notifications through ntfy and the phone](0020-notifications-through-ntfy.md) | 2026-12-23 |
+| 0021 | [Install the G2 app as a private build, with a key](0021-private-build-with-a-key.md) | 2026-12-23 |
