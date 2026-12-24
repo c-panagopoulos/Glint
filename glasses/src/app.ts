@@ -7,6 +7,7 @@ import {
   listScreen,
   loadingScreen,
   messageScreen,
+  rowsPerPage,
   textPages,
   todoRow,
   todoScreen,
@@ -215,16 +216,66 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
     }
 
     if (tabsSelected || (!email && !todo)) {
-      tab = tab === "mail" ? "todo" : "mail";
-      tabsSelected = false;
-      selectedIds[tab] = null; // start from the first row
+      openTab(tab === "mail" ? "todo" : "mail");
       return;
     }
+    openSelected();
+  }
+
+  function openTab(name: Tab) {
+    toClear = null;
+    open = false;
+    tab = name;
+    tabsSelected = false;
+    selectedIds[name] = null; // start from the first row
+  }
+
+  function openSelected() {
+    const id = idsOf(tab)[selectedIndex(tab)];
+    if (id === undefined) return;
     open = true;
     page = 0;
     secondSelected = false;
-    selectedIds[tab] = idsOf(tab)[selectedIndex(tab)]!;
+    selectedIds[tab] = id;
+    const email = selectedEmail();
     if (email) void loadText(email);
+  }
+
+  function pageStart(): number {
+    return Math.floor(selectedIndex(tab) / rowsPerPage) * rowsPerPage;
+  }
+
+  // `row` is the position on the display, from 0 to 2.
+  function openRow(row: number) {
+    const id = idsOf(tab)[pageStart() + row];
+    if (open || toClear || id === undefined) return;
+    tabsSelected = false;
+    selectedIds[tab] = id;
+    openSelected();
+  }
+
+  // Shows the next three rows of a list, or the next page of an open email.
+  function turnPage(step: 1 | -1) {
+    if (open) return move(step);
+    const id = idsOf(tab)[pageStart() + step * rowsPerPage];
+    if (id === undefined) return;
+    tabsSelected = false;
+    selectedIds[tab] = id;
+  }
+
+  // What the controls next to the display need to know, on the website.
+  function currentView() {
+    const email = open ? selectedEmail() : undefined;
+    const count = idsOf(tab).length;
+    return {
+      tab,
+      canGoBack: open || toClear !== null,
+      mailCount: idsOf("mail").length,
+      todoCount: idsOf("todo").length,
+      canAdd: email !== undefined && page === 0 && email.classification.todo !== "" && !isAdded(email),
+      hasPrevious: !toClear && (open ? page > 0 : pageStart() > 0),
+      hasNext: !toClear && (open ? email !== undefined && page < pagesOf(email).length : pageStart() + rowsPerPage < count),
+    };
   }
 
   // Only the emails that the glasses show. One that arrives after the question stays.
@@ -292,6 +343,17 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
       else leave();
     }),
     askToClear: touch(askToClear),
+
+    // With a mouse or a finger you can point at things. The glasses have only the gestures above.
+    currentView,
+    openTab: (name: Tab) => touch(() => openTab(name))(),
+    openRow: (row: number) => touch(() => openRow(row))(),
+    turnPage: (step: 1 | -1) => touch(() => turnPage(step))(),
+    choose: (second: boolean) =>
+      touch(() => {
+        secondSelected = second;
+        tap();
+      })(),
 
     // Keeps the screen up to date. Returns a function that stops it.
     start() {

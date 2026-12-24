@@ -32,7 +32,7 @@ const frameEdge = framePadding + frameBorder + 1; // too little space and the gl
 
 const headerHeight = 28;
 const touchX = 500;
-const rowsPerPage = 3;
+export const rowsPerPage = 3;
 const rowHeight = 85; // three lines of text and the line below them
 const linesPerPage = 9; // of the full text of an email
 
@@ -160,7 +160,7 @@ export function emailScreen(
 
   // The details stay at the bottom, away from the summary, and the to-do is between them.
   const detailsTop = height - 12 - 3 * lineHeight;
-  const summaryLines = firstLines(wrap(oneLine(summary), textWidth), todo ? 4 : 5, textWidth);
+  const summaryLines = firstLines(wrap(oneLine(summary), textWidth), todo ? 3 : 5, textWidth);
   const summaryEnd = top + summaryLines.length * lineHeight;
   const areas = [
     ...header(title, now),
@@ -174,9 +174,12 @@ export function emailScreen(
   if (!todo) return areas;
 
   const free = detailsTop - summaryEnd;
-  const fits = Math.min(2, Math.floor((free - 2 * frameEdge) / lineHeight));
+  const fits = Math.min(3, Math.floor((free - 2 * frameEdge) / lineHeight));
   const x = 8;
-  const lines = firstLines(wrap(oneLine(`${todoStatus}: ${todo}`), frameTextWidth(x)), fits, frameTextWidth(x));
+  const lines = [
+    spread("Recommended to-do", todoStatus, frameTextWidth(x)),
+    ...firstLines(wrap(oneLine(todo), frameTextWidth(x)), fits - 1, frameTextWidth(x)),
+  ];
   const frameHeight = lines.length * lineHeight + 2 * frameEdge;
   areas.push(frame("todo", x, summaryEnd + Math.floor((free - frameHeight) / 2), lines));
   return areas;

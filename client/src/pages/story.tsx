@@ -4,6 +4,7 @@ import { useRef } from "react"
 import { GlassesDemo } from "@/components/glasses-demo"
 import { SceneFlood } from "@/components/scene-flood"
 import { SceneHow } from "@/components/scene-how"
+import { SceneWhat } from "@/components/scene-what"
 import { SceneWelcome } from "@/components/scene-welcome"
 import { SceneWhy } from "@/components/scene-why"
 import { World } from "@/components/world"
@@ -31,6 +32,7 @@ export function Story() {
       </motion.a>
       <main>
         <SceneWelcome ref={welcome} progress={scrollYProgress} />
+        <SceneWhat />
         <SceneFlood />
         <SceneWhy />
         <SceneHow />

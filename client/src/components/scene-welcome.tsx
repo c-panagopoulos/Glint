@@ -16,7 +16,6 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
   const hint = useFocus(progress, (p) => 1 - ramp(p, 0.02, 0.1))
   const before = useFocus(progress, (p) => 1 - ramp(p, 0.54, 0.64))
   const after = useFocus(progress, (p) => switchOn(ramp(p, 0.69, 0.8)))
-  const explanation = useFocus(progress, (p) => ramp(p, 0.82, 0.89))
   const green = useTransform(progress, (p) => switchOn(ramp(p, 0.03, 0.13)))
   const mask = useTransform(progress, lensMask)
 
@@ -52,15 +51,15 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
         </motion.div>
 
         <motion.div style={hint} className="absolute inset-x-0 bottom-[7vh] text-note text-[#eef2ef] text-shadow-none">
-          <motion.p {...fadeIn(1.1)}>Scroll to put on my glasses</motion.p>
+          <motion.div {...fadeIn(1.1)} className="grid gap-3 px-[8vw]">
+            <p className="text-pretty">{EXPLANATION}</p>
+            <p>Scroll to put them on.</p>
+          </motion.div>
         </motion.div>
 
         <div className="pane absolute inset-0 items-center">
           <motion.p aria-hidden="true" style={after} className="text-giant font-light">
             the way I see it.
-          </motion.p>
-          <motion.p style={explanation} className="max-w-[34em] text-note text-pretty">
-            {EXPLANATION}
           </motion.p>
         </div>
       </div>
@@ -69,7 +68,7 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
 }
 
 const GREETING = "Welcome to the world"
-const EXPLANATION = "GmailReader shows me only the emails that matter, on my smart glasses."
+const EXPLANATION = "GmailReader shows me the emails that matter, on my smart glasses."
 
 /** A display that switches on as you scroll: two short flickers, then steady light. */
 function switchOn(progress: number) {

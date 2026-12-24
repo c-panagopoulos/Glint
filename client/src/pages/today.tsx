@@ -152,15 +152,24 @@ function Email({ email, added, onAdd, loadText }: EmailProps) {
           </div>
         )}
       </div>
+      {todo && (
+        <div>
+          <p className="text-base text-lens-low">Recommended to-do</p>
+          <p lang={langOf(todo)} className="mt-0.5 text-pretty">
+            {todo}
+          </p>
+        </div>
+      )}
       <p className="flex flex-wrap gap-x-7 text-base">
         <button type="button" aria-expanded={open} onClick={toggle} className="text-button">
           {open ? "Close the email" : "Read the email"}
         </button>
         {todo && !added && (
-          <button type="button" onClick={() => onAdd(email.id)} className="text-button text-left">
-            Add to do: <span lang={langOf(todo)}>{todo}</span>
+          <button type="button" aria-label={`Add to my list: ${todo}`} onClick={() => onAdd(email.id)} className="text-button">
+            Add to my list
           </button>
         )}
+        {todo && added && <span className="flex min-h-11 items-center text-lens-low">On your list</span>}
       </p>
     </article>
   )

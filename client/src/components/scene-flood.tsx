@@ -2,7 +2,6 @@ import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } f
 import { useRef } from "react"
 
 import { NOISE, type NoiseEmail } from "@/data/noise"
-import { langOf } from "@/lib/text"
 import { ease, ramp, useFocus } from "@/lib/timeline"
 
 const REMAINING = [
@@ -113,7 +112,7 @@ function StillFlood() {
         <h2 className="max-w-[13.5em] text-giant font-light text-balance">Dozens of emails, every day.</h2>
         <p aria-hidden="true" className="max-w-[60em] text-note text-lens-low">
           {NOISE.slice(0, 18).map(({ subject }) => (
-            <span key={subject} lang={langOf(subject)} className="mr-8 inline-block">
+            <span key={subject} className="mr-8 inline-block">
               {subject}
             </span>
           ))}

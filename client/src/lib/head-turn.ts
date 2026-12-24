@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react"
 import { ease, ramp } from "@/lib/timeline"
 
 /** Where the head looks in each scene, in percent of the screen. It alternates left and right. */
-const HEADINGS = [0, -4.5, 4.5, -4.5, 4.5, -3]
+const HEADINGS = [0, -4.5, 4.5, -4.5, 4.5, -4.5, 3]
 /** During a long scene the view keeps moving a little in the same direction. */
 const DRIFT = 1.5
 /** The footage must be this much wider than the screen, on each side. */

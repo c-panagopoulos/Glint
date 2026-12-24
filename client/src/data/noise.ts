@@ -1,19 +1,19 @@
 /** Invented subjects for the flood of emails. */
 const SUBJECTS = [
   "Your weekly digest is here", "Last chance: 40% off shoes", "Someone viewed your profile",
-  "Η προσφορά λήγει απόψε", "We updated our privacy policy", "Your order has shipped",
+  "This offer ends tonight", "We updated our privacy policy", "Your order has shipped",
   "Rate your recent purchase", "5 new jobs for you", "You have 12 new notifications",
-  "Black Friday starts early", "Νέα άρθρα για εσάς", "Your friend posted a photo",
+  "Black Friday starts early", "New articles for you", "Your friend posted a photo",
   "Complete your profile", "Webinar: grow your audience", "Your invoice is ready",
-  "Τα νέα της εβδομάδας", "New sign-in tips", "We miss you",
+  "The news of the week", "New sign-in tips", "We miss you",
   "Free delivery this weekend", "Your monthly summary", "Meet the new collection",
-  "Κερδίστε ένα ταξίδι", "Top stories today", "Your storage is almost full",
+  "Win a trip for two", "Top stories today", "Your storage is almost full",
   "Invite a friend, get 10 €", "Survey: 2 minutes of your time", "Release notes 4.12",
-  "You were mentioned", "Δείτε τι χάσατε", "Your cart is waiting",
+  "You were mentioned", "See what you missed", "Your cart is waiting",
   "Trending near you", "Community update", "Double points until Sunday",
-  "Your trial has started", "Thanks for signing up", "Εκπτώσεις έως 60%",
+  "Your trial has started", "Thanks for signing up", "Sale: up to 60% off",
   "Course recommendations", "New follower", "Password tips for 2027",
-  "Your table is still free", "Ανανεώστε τη συνδρομή σας", "Daily puzzle",
+  "Your table is still free", "Renew your subscription", "Daily puzzle",
   "Season tickets on sale", "What our editors read",
 ]
 
