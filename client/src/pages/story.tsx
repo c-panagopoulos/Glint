@@ -1,4 +1,4 @@
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
+import { useReducedMotion, useScroll } from "motion/react"
 import { lazy, Suspense, useRef } from "react"
 
 import { ProgressLine } from "@/components/progress-line"
@@ -23,19 +23,16 @@ export function Story() {
   const opening = useSceneProgress(welcome)
   const { scrollYProgress: page } = useScroll()
   const reduced = useReducedMotion()
-  // White before the glasses are on, like all text without them.
-  const linkColor = useTransform(opening, (p): string => (p < 0.3 && !reduced ? "#eef2ef" : "#7dffa8"))
 
   return (
     <>
       <World opening={reduced ? undefined : opening} />
-      <motion.a
+      <a
         href="#demo"
-        style={{ color: linkColor }}
-        className="fixed top-[max(14px,2.6vh,env(safe-area-inset-top))] right-[6vw] z-10 flex min-h-11 items-center text-lg transition-colors duration-500"
+        className="fixed top-[max(14px,2.6vh,env(safe-area-inset-top))] right-[6vw] z-10 flex min-h-11 items-center text-lg text-quiet hover:text-voice"
       >
         Skip to the demo
-      </motion.a>
+      </a>
       <ProgressLine progress={page} opening={opening} />
       <main>
         <SceneWelcome ref={welcome} progress={opening} />
@@ -46,8 +43,8 @@ export function Story() {
 
         <section id="demo" tabIndex={-1} className="pane items-center text-center outline-none">
           <Reveal>
-            <h2 className="text-large font-light">Try it.</h2>
-            <p className="mt-2 text-note text-pretty">
+            <h2 className="statement text-large">Try it.</h2>
+            <p className="mt-2 text-note text-quiet text-pretty">
               This is what I see: the same app that runs on my glasses, with invented emails.
             </p>
           </Reveal>
@@ -58,15 +55,15 @@ export function Story() {
 
         <section className="pane">
           <Reveal className="grid gap-7">
-            <h2 className="text-note text-lens-low">How I built it</h2>
-            <p className="max-w-[13.5em] text-giant font-light text-balance">
+            <h2 className="text-note text-quiet">How I built it</h2>
+            <p className="statement max-w-[13.5em] text-giant">
               React, TypeScript, Express, PostgreSQL and a local LLM.
             </p>
           </Reveal>
           <p className="mt-[3vh] text-[clamp(1.625rem,2.8vw,2.75rem)] font-light">
             <a href={GITHUB_URL}>See the code on GitHub</a>
           </p>
-          <p className="mt-[6vh] text-base text-lens-low">
+          <p className="mt-[6vh] text-base text-quiet">
             Video: part of <a href={VIDEO_URL}>Walk on an Autumn Night in Shanghai</a> by LOVE SHANGHAI,{" "}
             <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, blurred and slowed down.
           </p>

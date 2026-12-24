@@ -67,7 +67,7 @@ export function GlassesDemo() {
         disabled={disabled || !enabled}
         onClick={onClick}
         className={cn(
-          "min-h-11 px-1 whitespace-nowrap underline-offset-[0.4em] transition-opacity enabled:hover:underline disabled:cursor-default disabled:opacity-35",
+          "min-h-11 px-1 whitespace-nowrap underline-offset-[0.4em] transition-opacity enabled:hover:underline text-quiet enabled:hover:text-voice disabled:cursor-default disabled:opacity-35",
           isTarget(name) && "outline-2 outline-offset-2 outline-focus"
         )}
       >
@@ -75,7 +75,7 @@ export function GlassesDemo() {
       </button>
     )
   }
-  const tabClass = (open: boolean) => cn("border-b-2", open ? "border-lens" : "border-transparent")
+  const tabClass = (open: boolean) => cn("border-b-2", open ? "border-voice" : "border-transparent")
 
   /** What a click on an area of the display does. */
   function actionOf({ name }: Area): (() => void) | undefined {
@@ -161,14 +161,14 @@ export function GlassesDemo() {
         </p>
         {step ? (
           <p className="flex items-center gap-7 text-lg">
-            <span className="text-lens-low">
+            <span className="text-quiet">
               {stepIndex + 1} of {GUIDE.length}
             </span>
             <button type="button" onClick={goOn} className="text-button">
               {stepIndex === GUIDE.length - 1 ? "Try it myself" : "Next"}
             </button>
             {stepIndex < GUIDE.length - 1 && (
-              <button type="button" onClick={() => setStepIndex(GUIDE.length)} className="text-button">
+              <button type="button" onClick={() => setStepIndex(GUIDE.length)} className="text-button text-quiet">
                 Skip the guide
               </button>
             )}

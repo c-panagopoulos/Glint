@@ -33,16 +33,16 @@ function MovingFlood() {
         </div>
 
         <motion.div style={dozens} className="pane absolute inset-0">
-          <h2 className="max-w-[13.5em] text-giant font-light text-balance">Dozens of emails, every day.</h2>
+          <h2 className="statement max-w-[13.5em] text-giant">Dozens of emails, every day.</h2>
         </motion.div>
 
         <motion.div style={lost} className="pane absolute inset-0">
-          <h2 className="max-w-[12em] text-giant font-light text-balance">One said that an API key expires in 3 days.</h2>
-          <p className="text-large font-light">Did you see it?</p>
+          <h2 className="statement max-w-[12em] text-giant">One said that an API key expires in 3 days.</h2>
+          <p className="statement text-large text-quiet">Did you see it?</p>
         </motion.div>
 
         <div className="pane pointer-events-none absolute inset-0 gap-[5.5vh]">
-          <motion.h2 style={remain} className="text-note text-lens-low">
+          <motion.h2 style={remain} className="text-note text-quiet">
             The noise fades. Two emails remain.
           </motion.h2>
           {REMAINING.map((email) => (
@@ -58,7 +58,7 @@ function MovingFlood() {
 const FLOOD = window.innerWidth < 640 ? NOISE.filter((_, index) => index % 5 < 3) : NOISE
 
 /** While text is on top of the flood, the flood is almost dark. */
-const DIM = 0.86
+const DIM = 0.92
 
 function Noise({ email, progress }: { email: NoiseEmail; progress: MotionValue<number> }) {
   const { subject, near, left, top, from } = email
@@ -77,7 +77,7 @@ function Noise({ email, progress }: { email: NoiseEmail; progress: MotionValue<n
   return (
     <motion.span
       style={{ opacity, scale, left: `${left}%`, top: `${top}%`, fontSize: (15 + near * near * 34) * largest }}
-      className="absolute origin-left whitespace-nowrap text-shadow-none will-change-[transform,opacity]"
+      className="absolute origin-left whitespace-nowrap text-quiet text-shadow-none will-change-[transform,opacity]"
     >
       {subject}
     </motion.span>
@@ -101,11 +101,18 @@ function Remaining({ subject, sender, start, progress, senderStyle }: RemainingP
   const x = useTransform(progress, (p) => `${start.x * away(p)}vw`)
   const y = useTransform(progress, (p) => `${start.y * away(p)}vh`)
   const scale = useTransform(progress, (p) => 1 - (1 - start.scale) * away(p))
+  // Grey like the noise, so it is easy to miss. It turns green when the glasses pick it.
+  const color = useTransform(progress, (p) => {
+    const picked = ramp(p, 0.68, 0.78) * 100
+    return `color-mix(in srgb, var(--color-lens) ${picked.toFixed(1)}%, var(--color-quiet))`
+  })
 
   return (
     <motion.div style={{ opacity, x, y, scale }} className="origin-top-left will-change-[transform,opacity]">
-      <p className="max-w-[15em] text-large font-light text-balance">{subject}</p>
-      <motion.p style={senderStyle} className="mt-2.5 text-note text-lens-low">
+      <motion.p style={{ color }} className="max-w-[15em] text-large font-light text-balance">
+        {subject}
+      </motion.p>
+      <motion.p style={senderStyle} className="mt-2.5 text-note text-quiet">
         {sender}
       </motion.p>
     </motion.div>
@@ -117,8 +124,8 @@ function StillFlood() {
   return (
     <>
       <section className="pane">
-        <h2 className="max-w-[13.5em] text-giant font-light text-balance">Dozens of emails, every day.</h2>
-        <p aria-hidden="true" className="max-w-[60em] text-note text-lens-low">
+        <h2 className="statement max-w-[13.5em] text-giant">Dozens of emails, every day.</h2>
+        <p aria-hidden="true" className="max-w-[60em] text-note text-quiet">
           {NOISE.slice(0, 18).map(({ subject }) => (
             <span key={subject} className="mr-8 inline-block">
               {subject}
@@ -127,15 +134,15 @@ function StillFlood() {
         </p>
       </section>
       <section className="pane">
-        <h2 className="max-w-[12em] text-giant font-light text-balance">One said that an API key expires in 3 days.</h2>
-        <p className="text-large font-light">Did you see it?</p>
+        <h2 className="statement max-w-[12em] text-giant">One said that an API key expires in 3 days.</h2>
+        <p className="statement text-large text-quiet">Did you see it?</p>
       </section>
       <section className="pane gap-[5.5vh]">
-        <h2 className="text-note text-lens-low">The noise fades. Two emails remain.</h2>
+        <h2 className="text-note text-quiet">The noise fades. Two emails remain.</h2>
         {REMAINING.map(({ subject, sender }) => (
           <div key={subject}>
-            <p className="max-w-[15em] text-large font-light text-balance">{subject}</p>
-            <p className="mt-2.5 text-note text-lens-low">{sender}</p>
+            <p className="on-lens max-w-[15em] text-large font-light text-balance">{subject}</p>
+            <p className="mt-2.5 text-note text-quiet">{sender}</p>
           </div>
         ))}
       </section>

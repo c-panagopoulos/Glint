@@ -1,12 +1,13 @@
 import { motion, useReducedMotion, type MotionValue } from "motion/react"
 import { useRef } from "react"
 
+import { cn } from "@/lib/cn"
 import { ramp, useFocus, useSceneProgress } from "@/lib/timeline"
 
 const STEPS = [
   { name: "Gmail", does: "receives everything.", from: -0.1 },
   { name: "A language model on my own server", does: "reads every email, decides what matters and writes a short summary.", from: 0.18 },
-  { name: "My glasses", does: "show what is left.", from: 0.38 },
+  { name: "My glasses", does: "show what is left.", from: 0.38, onLens: true },
 ]
 const PROMISE = "No outside AI company reads the emails."
 const SAFETY = "The app can read my Gmail but never change it, and I tested the model against emails that try to trick it."
@@ -41,6 +42,8 @@ function MovingHow() {
 interface StepProps {
   name: string
   does: string
+  /** Green, because this step is what the glasses show. */
+  onLens?: boolean
 }
 
 function MovingStep({ from, progress, ...step }: StepProps & { from: number; progress: MotionValue<number> }) {
@@ -52,11 +55,11 @@ function MovingStep({ from, progress, ...step }: StepProps & { from: number; pro
   )
 }
 
-function Step({ name, does }: StepProps) {
+function Step({ name, does, onLens }: StepProps) {
   return (
     <>
-      <p className="text-large font-light text-balance">{name}</p>
-      <p className="mt-2 text-note text-lens-low">{does}</p>
+      <p className={cn("text-large", onLens ? "on-lens font-light" : "statement")}>{name}</p>
+      <p className="mt-2 text-note text-quiet">{does}</p>
     </>
   )
 }
@@ -64,8 +67,8 @@ function Step({ name, does }: StepProps) {
 function Privacy() {
   return (
     <>
-      <p className="max-w-[13.5em] text-giant font-light text-balance">{PROMISE}</p>
-      <p className="max-w-[34em] text-note text-pretty">{SAFETY}</p>
+      <p className="statement max-w-[13.5em] text-giant">{PROMISE}</p>
+      <p className="max-w-[34em] text-note text-quiet text-pretty">{SAFETY}</p>
     </>
   )
 }
@@ -75,9 +78,9 @@ function StillHow() {
     <>
       <section className="pane gap-[5.5vh]">
         <h2 className="sr-only">How it works</h2>
-        {STEPS.map(({ name, does }) => (
-          <div key={name}>
-            <Step name={name} does={does} />
+        {STEPS.map(({ from: _from, ...step }) => (
+          <div key={step.name}>
+            <Step {...step} />
           </div>
         ))}
       </section>

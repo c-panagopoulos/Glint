@@ -3,9 +3,13 @@
 
 @theme {
   --font-sans: "Commissioner Variable", "Segoe UI", system-ui, sans-serif;
-  /* The only two text colours. Both stay readable over a bright video. */
+  /*
+   * Colour says who speaks. White: I do. Grey: details, labels and controls.
+   * Green: only what the glasses show. All stay readable over a bright video.
+   */
+  --color-voice: #f3f5f2;
+  --color-quiet: #bfc8c2;
   --color-lens: #7dffa8;
-  --color-lens-low: #6fe89b;
   --color-night: #050907;
   --color-focus: #effff4;
 
@@ -28,11 +32,9 @@
     }
   }
   body {
-    @apply bg-night font-sans font-normal text-lens antialiased;
-    /* Green glow, then a dark halo that separates text from the video. */
-    text-shadow:
-      0 0 0.42em rgb(80 255 150 / 0.42),
-      0 0 1.4em rgb(2 10 6 / 0.9);
+    @apply bg-night font-sans font-normal text-voice antialiased;
+    /* A dark halo separates text from the video. */
+    text-shadow: 0 0 1.4em rgb(2 10 6 / 0.9);
   }
   a {
     @apply underline decoration-1 underline-offset-[0.28em] hover:decoration-2;
@@ -49,6 +51,19 @@
 /* Radius of one lens at the start of the story. */
 :root {
   --lens: min(23vh, 18.4vw);
+}
+
+/* My own words, large. */
+@utility statement {
+  @apply font-light text-balance;
+}
+
+/* Words on the display of the glasses: green, and they glow. */
+@utility on-lens {
+  @apply text-lens;
+  text-shadow:
+    0 0 0.42em rgb(80 255 150 / 0.42),
+    0 0 1.4em rgb(2 10 6 / 0.9);
 }
 
 /* One full screen with one idea in it. */

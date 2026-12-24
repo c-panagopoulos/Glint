@@ -16,7 +16,7 @@ export function Today() {
     <>
       <World calm />
       <main className="mx-auto grid max-w-[1320px] gap-14 px-6 pt-16 pb-18 text-lg lg:px-16 lg:pt-22 lg:pb-24">
-        <h1 aria-live="polite" className="text-[clamp(2.5rem,5.4vw,5.25rem)] leading-[1.04] font-light tracking-[-0.035em] text-balance">
+        <h1 aria-live="polite" className="text-[clamp(2.5rem,5.4vw,5.25rem)] leading-[1.04] tracking-[-0.035em] statement">
           {title}
         </h1>
 
@@ -53,7 +53,7 @@ export function Today() {
                 Undo
               </button>
             )}
-            <span className="text-base text-lens-low">Your emails stay in Gmail.</span>
+            <span className="text-base text-quiet">Your emails stay in Gmail.</span>
           </p>
         )}
         {/* At the bottom of the screen, because the button can be anywhere on the page. */}
@@ -128,13 +128,13 @@ function Email({ email, added, onAdd, loadText }: EmailProps) {
   return (
     <article className="grid gap-3.5">
       <div>
-        <p className="text-base text-lens-low">The model wrote</p>
-        <h2 lang={langOf(summary)} className="mt-0.5 text-[clamp(1.4375rem,2.1vw,1.9375rem)] leading-tight tracking-[-0.012em] text-pretty">
+        <p className="text-base text-quiet">The model wrote</p>
+        <h2 lang={langOf(summary)} className="on-lens mt-0.5 text-[clamp(1.4375rem,2.1vw,1.9375rem)] leading-tight tracking-[-0.012em] text-pretty">
           {summary}
         </h2>
       </div>
       <div>
-        <p className="text-base text-lens-low">
+        <p className="text-base text-quiet">
           {senderName(email.from)} wrote <time dateTime={email.receivedAt}>{sentAt(email.receivedAt)}</time>
         </p>
         <blockquote lang={langOf(email.subject)} className="mt-0.5 wrap-anywhere text-pretty">
@@ -154,13 +154,13 @@ function Email({ email, added, onAdd, loadText }: EmailProps) {
       </div>
       {todo && (
         <div>
-          <p className="text-base text-lens-low">Recommended to-do</p>
+          <p className="text-base text-quiet">Recommended to-do</p>
           <p lang={langOf(todo)} className="mt-0.5 text-pretty">
             {todo}
           </p>
         </div>
       )}
-      <p className="flex flex-wrap gap-x-7 text-base">
+      <p className="flex flex-wrap gap-x-7 text-base text-quiet">
         <button type="button" aria-expanded={open} onClick={toggle} className="text-button">
           {open ? "Close the email" : "Read the email"}
         </button>
@@ -169,7 +169,7 @@ function Email({ email, added, onAdd, loadText }: EmailProps) {
             Add to my list
           </button>
         )}
-        {todo && added && <span className="flex min-h-11 items-center text-lens-low">On your list</span>}
+        {todo && added && <span className="flex min-h-11 items-center text-quiet">On your list</span>}
       </p>
     </article>
   )
@@ -178,7 +178,7 @@ function Email({ email, added, onAdd, loadText }: EmailProps) {
 function ToDo({ tasks, onToggle }: { tasks: Task[]; onToggle: (id: string) => void }) {
   return (
     <section aria-labelledby="to-do" className="self-start">
-      <h2 id="to-do" className="mb-2 text-base text-lens-low">
+      <h2 id="to-do" className="mb-2 text-base text-quiet">
         To do
       </h2>
       {tasks.map(({ id, text, done }) => (
@@ -190,7 +190,7 @@ function ToDo({ tasks, onToggle }: { tasks: Task[]; onToggle: (id: string) => vo
           <span aria-hidden="true" className="w-[1.5em] shrink-0">
             {done ? "[x]" : "[ ]"}
           </span>
-          <span lang={langOf(text)} className={cn(done && "text-lens-low line-through")}>
+          <span lang={langOf(text)} className={cn(done && "text-quiet line-through")}>
             {text}
           </span>
         </label>

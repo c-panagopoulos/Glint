@@ -24,7 +24,7 @@ function MovingWhy() {
   return (
     <section ref={ref} className="relative h-[400vh]">
       <div className="sticky top-0 h-svh overflow-hidden">
-        <motion.h2 style={title} className="absolute inset-x-[8vw] top-[16vh] text-note text-lens-low">
+        <motion.h2 style={title} className="absolute inset-x-[8vw] top-[16vh] text-note text-quiet">
           {TITLE}
         </motion.h2>
         <motion.div style={checking} className="pane absolute inset-0">
@@ -42,13 +42,13 @@ function MovingWhy() {
 }
 
 function Statement({ text }: { text: string }) {
-  return <p className="max-w-[17em] text-large font-light text-balance">{text}</p>
+  return <p className="statement max-w-[17em] text-large">{text}</p>
 }
 
 function StillWhy() {
   return (
     <section className="pane gap-[5.5vh]">
-      <h2 className="text-note text-lens-low">{TITLE}</h2>
+      <h2 className="text-note text-quiet">{TITLE}</h2>
       <Statement text={CHECKING} />
       <Statement text={FORGETTING} />
       <Statement text={NOW} />

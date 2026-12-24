@@ -71,7 +71,7 @@ export function ProgressLine({ progress, opening }: ProgressLineProps) {
       style={{ ...appear, width: WIDTH, height: HEIGHT }}
       className="fixed top-1/2 right-0 z-10 -mt-40 cursor-pointer select-none pointer-coarse:pointer-events-none"
     >
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="size-full overflow-visible fill-none stroke-lens">
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="size-full overflow-visible fill-none stroke-voice">
         <motion.path d={path} strokeWidth={3} strokeLinecap="round" opacity={0.25} />
         <motion.path d={path} style={{ strokeWidth }} pathLength={1} strokeDasharray={filled} />
       </svg>

@@ -17,7 +17,7 @@ interface WorldProps {
  * The real world behind the display. To use your own video, replace
  * public/scene.mp4 and public/scene.webp (one frame of it).
  * The current footage needs the credit at the end of the story (CC BY 3.0).
- * The dark layer keeps green text readable, whatever the video shows.
+ * The dark layer keeps the text readable, whatever the video shows.
  */
 export function World({ opening, calm = false }: WorldProps) {
   return (
@@ -27,7 +27,7 @@ export function World({ opening, calm = false }: WorldProps) {
       ) : (
         <>
           <Footage calm={calm} />
-          <div className={cn("absolute inset-0", calm ? "bg-night/74" : "bg-night/54")} />
+          <div className={cn("absolute inset-0", calm ? "bg-night/74" : "bg-night/68")} />
         </>
       )}
     </div>
@@ -37,7 +37,7 @@ export function World({ opening, calm = false }: WorldProps) {
 /** The world through round glasses, which open to the full screen. */
 function ThroughGlasses({ progress }: { progress: MotionValue<number> }) {
   const scale = useTransform(progress, (p) => 1.3 - 0.3 * ease(merged(p)))
-  const shade = useTransform(progress, (p) => 0.3 + 0.24 * merged(p))
+  const shade = useTransform(progress, (p) => 0.3 + 0.38 * merged(p))
   const turn = useHeadTurn()
   const edge = useTransform(progress, (p) => ramp(merged(p), 0.7, 1))
 

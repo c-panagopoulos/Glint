@@ -33,3 +33,4 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0027 | [Direct controls and a guide in the demo](0027-direct-controls-in-the-demo.md) | 2026-12-24 |
 | 0028 | [Fast loading and smooth scrolling on phones](0028-fast-loading-and-scrolling.md) | 2026-12-24 |
 | 0029 | [A progress line instead of the scrollbar](0029-progress-line-instead-of-scrollbar.md) | 2026-12-24 |
+| 0030 | [Colour says who speaks](0030-colour-says-who-speaks.md) | 2026-12-24 |
