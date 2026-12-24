@@ -20,6 +20,13 @@ export function useSceneProgress(scene: RefObject<HTMLElement | null>) {
   return isTouch ? scrollYProgress : smooth
 }
 
+/** Style for something that only fades. Hidden things cannot be selected and do not react to the mouse. */
+export function useFade(progress: MotionValue<number>, opacity: (progress: number) => number) {
+  const shown = useTransform(progress, opacity)
+  const visibility = useTransform(shown, (value) => (value > 0.004 ? "visible" : "hidden"))
+  return { opacity: shown, visibility }
+}
+
 const TRAVEL = 44 // pixels that text moves while it appears or disappears
 
 /**
@@ -30,14 +37,12 @@ export function useFocus(
   progress: MotionValue<number>,
   opacity: (progress: number) => number
 ) {
-  const shown = useTransform(progress, opacity)
+  const { opacity: shown, visibility } = useFade(progress, opacity)
   const y = useTransform(progress, (p) => {
     const leaving = opacity(p + 0.002) < opacity(p)
     return (1 - ease(opacity(p))) * (leaving ? -TRAVEL : TRAVEL)
   })
   const filter = useTransform(shown, (value) => (value < 1 ? `blur(${((1 - value) * 9).toFixed(1)}px)` : "none"))
-  // Hidden text must not be selectable or cover what is below it.
-  const visibility = useTransform(shown, (value) => (value > 0.004 ? "visible" : "hidden"))
 
   return { opacity: shown, y, visibility, filter: isTouch ? undefined : filter }
 }

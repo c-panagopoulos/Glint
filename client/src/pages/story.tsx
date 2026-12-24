@@ -36,7 +36,7 @@ export function Story() {
       >
         Skip to the demo
       </motion.a>
-      <ProgressLine progress={page} color={linkColor} />
+      <ProgressLine progress={page} opening={opening} />
       <main>
         <SceneWelcome ref={welcome} progress={opening} />
         <SceneWhat />
