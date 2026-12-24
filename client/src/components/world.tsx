@@ -1,8 +1,9 @@
 import { motion, useReducedMotion, useTransform, type MotionValue } from "motion/react"
 
+import { LensCover } from "@/components/lens-cover"
 import { cn } from "@/lib/cn"
 import { TURN_ROOM, useHeadTurn } from "@/lib/head-turn"
-import { lensMask, merged } from "@/lib/lenses"
+import { merged } from "@/lib/lenses"
 import { ease, ramp } from "@/lib/timeline"
 
 interface WorldProps {
@@ -35,7 +36,6 @@ export function World({ opening, calm = false }: WorldProps) {
 
 /** The world through round glasses, which open to the full screen. */
 function ThroughGlasses({ progress }: { progress: MotionValue<number> }) {
-  const mask = useTransform(progress, lensMask)
   const scale = useTransform(progress, (p) => 1.3 - 0.3 * ease(merged(p)))
   const shade = useTransform(progress, (p) => 0.3 + 0.24 * merged(p))
   const turn = useHeadTurn()
@@ -43,7 +43,7 @@ function ThroughGlasses({ progress }: { progress: MotionValue<number> }) {
 
   return (
     <>
-      <motion.div style={{ mask }} className="absolute inset-0 overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden">
         <motion.div style={{ scale }} className="absolute inset-0">
           {/* x is in percent of this layer, which is a little wider than the screen. */}
           <motion.div style={{ x: turn, left: `-${TURN_ROOM}`, right: `-${TURN_ROOM}` }} className="absolute inset-y-0">
@@ -51,11 +51,12 @@ function ThroughGlasses({ progress }: { progress: MotionValue<number> }) {
           </motion.div>
         </motion.div>
         <motion.div style={{ opacity: shade }} className="absolute inset-0 bg-night" />
-      </motion.div>
+      </div>
+      <LensCover progress={progress} />
       {/* After the opening: the frame is too close to the eye to be sharp. */}
       <motion.div
         style={{ opacity: edge }}
-        className="absolute -inset-x-[5vmin] -inset-y-[7vmin] rounded-[26vmin] border-[9vmin] border-[#020403] blur-[3.2vmin]"
+        className="absolute -inset-x-[5vmin] -inset-y-[7vmin] rounded-[26vmin] border-[9vmin] border-[#020403] blur-[3.2vmin] will-change-[opacity]"
       />
     </>
   )

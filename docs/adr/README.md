@@ -30,3 +30,6 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0024 | [A to-do list from the emails](0024-to-do-list.md) | 2026-12-24 |
 | 0025 | [A story for visitors and a separate daily page](0025-story-and-daily-page.md) | 2026-12-24 |
 | 0026 | [The name Glint](0026-the-name-glint.md) | 2026-12-24 |
+| 0027 | [Direct controls and a guide in the demo](0027-direct-controls-in-the-demo.md) | 2026-12-24 |
+| 0028 | [Fast loading and smooth scrolling on phones](0028-fast-loading-and-scrolling.md) | 2026-12-24 |
+| 0029 | [A progress line instead of the scrollbar](0029-progress-line-instead-of-scrollbar.md) | 2026-12-24 |

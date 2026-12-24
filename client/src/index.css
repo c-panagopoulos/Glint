@@ -20,6 +20,13 @@
 }
 
 @layer base {
+  /* The story has its own progress line. The page still scrolls as usual. */
+  html:has(#progress-line) {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
   body {
     @apply bg-night font-sans font-normal text-lens antialiased;
     /* Green glow, then a dark halo that separates text from the video. */

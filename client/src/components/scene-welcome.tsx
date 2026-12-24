@@ -2,7 +2,7 @@ import { motion, useReducedMotion, useTransform, type MotionValue } from "motion
 import { Fragment, type RefObject } from "react"
 
 import { lensMask } from "@/lib/lenses"
-import { ramp, useFocus } from "@/lib/timeline"
+import { ease, ramp, useFocus } from "@/lib/timeline"
 
 interface SceneWelcomeProps {
   /** The page measures this section, because the lens itself is in World. */
@@ -14,9 +14,10 @@ interface SceneWelcomeProps {
 export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
   const reduced = useReducedMotion()
   const hint = useFocus(progress, (p) => 1 - ramp(p, 0.02, 0.1))
-  const before = useFocus(progress, (p) => 1 - ramp(p, 0.54, 0.64))
-  const after = useFocus(progress, (p) => switchOn(ramp(p, 0.69, 0.8)))
-  const green = useTransform(progress, (p) => switchOn(ramp(p, 0.03, 0.13)))
+  // Without the blur: this layer is as large as the screen, and blurring it drops frames.
+  const { filter: _, ...before } = useFocus(progress, (p) => 1 - ramp(p, 0.54, 0.64))
+  const after = useFocus(progress, (p) => ramp(p, 0.64, 0.78))
+  const green = useTransform(progress, (p) => ease(ramp(p, 0.03, 0.13)))
   const mask = useTransform(progress, lensMask)
 
   if (reduced) {
@@ -44,9 +45,11 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
               ))}
             </p>
           </div>
-          {/* The same words in green, visible only through the lenses. */}
-          <motion.div style={{ opacity: green, mask }} className="pane absolute inset-0 items-center">
-            <p className="text-giant font-light text-balance">{GREETING}</p>
+          {/* The same words in green, visible only through the lenses. The mask is only as high as it must be. */}
+          <motion.div style={{ opacity: green, mask }} className="absolute inset-x-0 top-[calc(50%-2em)] h-[4em] text-giant">
+            <div className="pane absolute inset-x-0 top-1/2 h-svh -translate-y-1/2 items-center">
+              <p className="text-giant font-light text-balance">{GREETING}</p>
+            </div>
           </motion.div>
         </motion.div>
 
@@ -69,16 +72,6 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
 
 const GREETING = "Welcome to the world"
 const EXPLANATION = "Glint shows me the emails that matter, on my smart glasses."
-
-/** A display that switches on as you scroll: two short flickers, then steady light. */
-function switchOn(progress: number) {
-  if (progress <= 0) return 0
-  if (progress < 0.18) return 0.75
-  if (progress < 0.3) return 0.12
-  if (progress < 0.46) return 0.9
-  if (progress < 0.56) return 0.4
-  return 1
-}
 
 function fadeIn(delay: number) {
   return {

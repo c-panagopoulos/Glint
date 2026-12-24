@@ -10,6 +10,7 @@ interface ProgressLineProps {
 export function ProgressLine({ progress, color }: ProgressLineProps) {
   return (
     <motion.div
+      id="progress-line"
       aria-hidden="true"
       style={{ color }}
       className="pointer-events-none fixed top-[28vh] right-[max(12px,2vw)] z-10 h-[44vh] w-[3px] rounded-full bg-current/25 transition-colors duration-500"

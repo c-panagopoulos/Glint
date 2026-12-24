@@ -39,5 +39,5 @@ export function useFocus(
   // Hidden text must not be selectable or cover what is below it.
   const visibility = useTransform(shown, (value) => (value > 0.004 ? "visible" : "hidden"))
 
-  return { opacity: shown, y, visibility, ...(!isTouch && { filter }) }
+  return { opacity: shown, y, visibility, filter: isTouch ? undefined : filter }
 }
