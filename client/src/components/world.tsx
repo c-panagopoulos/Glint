@@ -15,6 +15,7 @@ interface WorldProps {
 /**
  * The real world behind the display. To use your own video, replace
  * public/scene.mp4 and public/scene.webp (one frame of it).
+ * The current footage is "Times Square during a rainy night" from Mixkit (Stock Video Free License).
  * The dark layer keeps green text readable, whatever the video shows.
  */
 export function World({ opening, calm = false }: WorldProps) {
