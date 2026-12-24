@@ -15,27 +15,36 @@ export function GlassesScreen({ screen }: { screen: Screen }) {
             {kind === "frame" && (
               <rect x={x + 1} y={y + 1} width={width - 2} height={height - 2} rx={8} fill="none" strokeWidth={2} />
             )}
-            {content.split("\n").map((line, row) =>
-              line.trim() ? (
+            {content.split("\n").flatMap((line, row) =>
+              piecesOf(line).map(({ text, offset }) => (
                 <text
-                  key={row}
-                  x={x + inset}
+                  key={`${row}-${offset}`}
+                  x={x + inset + offset}
                   y={y + inset + row * LINE_HEIGHT + 20}
                   fontSize={21}
                   fontWeight={450}
                   stroke="none"
-                  // The browser has another font, so every line gets the width it has on the glasses.
-                  textLength={getTextWidth(line)}
+                  textLength={getTextWidth(text)}
                   lengthAdjust="spacingAndGlyphs"
-                  style={{ whiteSpace: "pre" }}
                 >
-                  {line}
+                  {text}
                 </text>
-              ) : null
+              ))
             )}
           </g>
         )
       })}
     </svg>
   )
+}
+
+/**
+ * The app moves text to the right with spaces, and the browser has another font. So every piece
+ * between long spaces gets the place and the width that it has on the glasses.
+ */
+function piecesOf(line: string) {
+  return [...line.matchAll(/\S+(?: \S+)*/g)].map((match) => ({
+    text: match[0],
+    offset: getTextWidth(line.slice(0, match.index)),
+  }))
 }

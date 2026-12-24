@@ -41,6 +41,7 @@ export function GlassesDemo() {
     else waitingTap.current = window.setTimeout(() => app?.tap(), DOUBLE_TAP_MS)
   }
 
+  const hint = hintFor(screen)
   const words = screen
     .filter(({ name }) => name !== "header")
     .map(({ content }) => content.trim())
@@ -48,7 +49,7 @@ export function GlassesDemo() {
     .join(". ")
 
   return (
-    <div className="mx-auto w-full max-w-[min(960px,calc((100svh-21rem)*2))] min-w-[min(100%,480px)]">
+    <div className="mx-auto w-full max-w-[min(960px,calc((100svh-24rem)*2))] min-w-[min(100%,480px)]">
       <div
         role="group"
         tabIndex={0}
@@ -62,7 +63,8 @@ export function GlassesDemo() {
           {words}
         </p>
       </div>
-      <div className="relative mt-7 flex flex-wrap justify-center gap-x-7 text-lg">
+      <p className="mt-7 min-h-[1.5em] text-note">{hint}</p>
+      <div className="relative mt-2 flex flex-wrap justify-center gap-x-7 text-lg">
         <button type="button" onClick={app?.swipeUp} className="text-button">Swipe up</button>
         <button type="button" onClick={app?.swipeDown} className="text-button">Swipe down</button>
         <button type="button" onClick={app?.tap} className="text-button">Tap</button>
@@ -71,4 +73,14 @@ export function GlassesDemo() {
       </div>
     </div>
   )
+}
+
+/** Tells visitors what they can do now. On the real glasses I know the gestures. */
+function hintFor(screen: Screen) {
+  const has = (name: string) => screen.some((area) => area.name === name)
+  if (has("card") || has("question")) return "Swipe to choose, tap to confirm. Double tap to go back."
+  if (has("todo")) return "Tap to add the to-do, swipe for the full email. Double tap to go back."
+  if (has("summary") || has("page")) return "Swipe to read the email. Double tap to go back."
+  if (screen.some(({ name, content }) => name === "header" && content.includes("> "))) return "Tap to open the other list."
+  return "Swipe to move, tap to open."
 }

@@ -36,6 +36,10 @@ const rowsPerPage = 3;
 const rowHeight = 85; // three lines of text and the line below them
 const linesPerPage = 9; // of the full text of an email
 
+// In front of what is selected. The other one is as wide, so nothing moves when it changes.
+const mark = "> ";
+const noMark = " ".repeat(Math.round(getTextWidth(mark) / getTextWidth(" ")));
+
 function text(name: string, y: number, height: number, content: string, brightness = bright): Area {
   return { name, x: 0, y, width, height, content, brightness, kind: "text" };
 }
@@ -58,9 +62,15 @@ const frameTextWidth = (x: number) => width - 2 * x - 2 * frameEdge - 8;
 // The top row. The clock comes first, so it stays still when the title changes.
 // The glasses move the text of the area that receives the touches on every swipe,
 // so that is an empty area. It is as high as a line of text, or the first swipe is lost.
-function header(title: string, now: number, brightness = dim): Area[] {
-  const clock = new Date(now).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  const content = cut(`${clock}  ·  ${title}`, touchX - 16);
+function header(title: string, now: number): Area[] {
+  return topRow(cut(`${clockTime(now)}  ·  ${title}`, touchX - 16), dim);
+}
+
+function clockTime(now: number): string {
+  return new Date(now).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+}
+
+function topRow(content: string, brightness: number): Area[] {
   return [
     { ...text("header", 0, headerHeight, content, brightness), width: touchX - 8 },
     { ...text("touch", 0, headerHeight, ""), x: touchX, width: width - touchX },
@@ -68,19 +78,29 @@ function header(title: string, now: number, brightness = dim): Area[] {
   ];
 }
 
-// The two tabs of the first screen. Swiping up from the first row selects them.
+// The two tabs of the first screen. `selected` means that the closed one is selected, and a
+// tap opens it. Swiping up from the first row or down from the last one gets there.
 export type Tab = "mail" | "todo";
 export type Tabs = { open: Tab; selected: boolean; mail: string; todo: string; problem: string };
 
 function tabsHeader({ open, selected, mail, todo, problem }: Tabs, now: number): Area[] {
   const tab = (name: Tab, label: string) => (name === open ? `[ ${label} ]` : label);
-  const title = `${selected ? "> " : ""}${tab("mail", mail)} | ${tab("todo", todo)}`;
-  return header(problem ? `${title}  ·  ${problem}` : title, now, selected ? bright : dim);
+  const markAt = (name: Tab) => (selected && name !== open ? mark : noMark);
+  const tabs = `${tab("mail", mail)}    | ${markAt("todo")}${tab("todo", todo)}`;
+  const brightness = selected ? bright : dim;
+
+  // The row is one area, because the display has no free one. Spaces move the tabs to the
+  // middle. A problem needs that space, so then everything starts from the left.
+  const start = clockTime(now);
+  if (problem) return topRow(`${start}  ${markAt("mail")}${tabs}  ·  ${problem}`, brightness);
+  const tabsX = (width - getTextWidth(tabs)) / 2 - getTextWidth(mark);
+  const free = Math.max(1, Math.round((tabsX - getTextWidth(start)) / getTextWidth(" ")));
+  return topRow(start + " ".repeat(free) + markAt("mail") + tabs, brightness);
 }
 
-// index -1 means that the tabs are selected and no row is.
+// Shows the page with the row `index`, which is not selected while a tab is.
 export function listScreen(tabs: Tabs, rows: string[][], index: number, now: number): Screen {
-  const start = Math.floor(Math.max(0, index) / rowsPerPage) * rowsPerPage;
+  const start = Math.floor(index / rowsPerPage) * rowsPerPage;
   const areas = tabsHeader(tabs, now);
 
   rows.slice(start, start + rowsPerPage).forEach((lines, row) => {
@@ -88,7 +108,7 @@ export function listScreen(tabs: Tabs, rows: string[][], index: number, now: num
     // In the middle between the two lines, also when the text is short.
     const textHeight = lines.length * lineHeight;
     const top = y + Math.floor((rowHeight - 3 - textHeight) / 2);
-    const brightness = start + row === index ? bright : dim;
+    const brightness = !tabs.selected && start + row === index ? bright : dim;
 
     areas.push(text(`row${row}`, top, textHeight, lines.join("\n"), brightness));
     // The last row ends at the edge of the display, and a line there would be area number 9.
@@ -177,9 +197,6 @@ export function todoScreen(todo: Todo, doneSelected: boolean, position: string, 
 
 // Two choices below each other, in the middle. The selected one is marked as in the list.
 function choices(first: string, second: string, secondSelected: boolean): Area[] {
-  const mark = "> ";
-  // As wide as the mark, so the label does not move when the selection changes.
-  const noMark = " ".repeat(Math.round(getTextWidth(mark) / getTextWidth(" ")));
   const choice = (name: string, y: number, label: string, selected: boolean): Area => {
     const x = Math.floor((width - getTextWidth(label)) / 2 - getTextWidth(mark));
     return {

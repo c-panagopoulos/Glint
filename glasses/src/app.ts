@@ -42,7 +42,7 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
   let keyMissing = false;
   let actionFailed = ""; // e.g. "Could not clear", shown until the next refresh
   let tab: Tab = "mail";
-  let tabsSelected = false; // the top row is selected, and not an email or a to-do
+  let tabsSelected = false; // the other tab is selected, and not an email or a to-do
   const selectedIds: Record<Tab, string | null> = { mail: null, todo: null };
   let open = false; // the selected email or to-do fills the screen
   let page = 0; // of the open email: 0 is the summary, then the full text
@@ -93,7 +93,7 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
   function currentTabs(): Tabs {
     const label = (name: Tab, title: string) => {
       const count = idsOf(name).length;
-      const position = name === tab && !tabsSelected && count > 0 ? `${selectedIndex(name) + 1}/` : "";
+      const position = name === tab && count > 0 ? `${selectedIndex(name) + 1}/` : "";
       return `${title} ${position}${count}`;
     };
     return {
@@ -118,13 +118,14 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
     if (toClear) return confirmScreen(toClear.length, secondSelected, now);
 
     const tabs = currentTabs();
-    const index = tabsSelected ? -1 : selectedIndex(tab);
+    const index = selectedIndex(tab);
+    const isSelected = (row: number) => !tabsSelected && row === index;
 
     if (tab === "todo") {
       const todo = selectedTodo();
       if (!todo) return messageScreen("Nothing to do", "Open an email and tap to add its to-do", now, tabs);
       if (open) return todoScreen(todo, secondSelected, `${index + 1}/${inbox.todos.length}`, now);
-      return listScreen(tabs, inbox.todos.map((row, i) => todoRow(row, i === index, now)), index, now);
+      return listScreen(tabs, inbox.todos.map((row, i) => todoRow(row, isSelected(i), now)), index, now);
     }
 
     const email = selectedEmail();
@@ -143,7 +144,7 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
       const status = isAdded(email) ? "Added" : actionFailed || "Tap to add";
       return emailScreen(email, pages, Math.min(page, pages.length), status, now);
     }
-    return listScreen(tabs, importantEmails().map((row, i) => emailRow(row, i === index, now)), index, now);
+    return listScreen(tabs, importantEmails().map((row, i) => emailRow(row, isSelected(i), now)), index, now);
   }
 
   const redraw = () => draw(currentScreen());
@@ -173,7 +174,7 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
   }
 
   // A swipe changes the choice, turns the page of the open email, or moves the selection.
-  // Above the first row of the list are the tabs.
+  // Before the first row and after the last one comes the other tab, so nobody can miss it.
   function move(step: number) {
     if (toClear || (open && tab === "todo")) {
       secondSelected = step > 0;
@@ -185,13 +186,10 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
       return;
     }
     const ids = idsOf(tab);
-    const next = tabsSelected ? step - 1 : selectedIndex(tab) + step;
-    if (next < 0) {
-      tabsSelected = true;
-    } else if (next < ids.length) {
-      tabsSelected = false;
-      selectedIds[tab] = ids[next]!;
-    }
+    if (tabsSelected && step < 0) return; // nothing is above the tabs
+    const next = tabsSelected ? 0 : selectedIndex(tab) + step;
+    tabsSelected = next < 0 || next >= ids.length;
+    if (!tabsSelected) selectedIds[tab] = ids[next]!;
   }
 
   function tap() {
@@ -218,7 +216,8 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
 
     if (tabsSelected || (!email && !todo)) {
       tab = tab === "mail" ? "todo" : "mail";
-      tabsSelected = true; // another tap goes back
+      tabsSelected = false;
+      selectedIds[tab] = null; // start from the first row
       return;
     }
     open = true;
