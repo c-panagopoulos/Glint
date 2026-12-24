@@ -5,6 +5,7 @@ import { GlassesDemo } from "@/components/glasses-demo"
 import { SceneFlood } from "@/components/scene-flood"
 import { SceneHow } from "@/components/scene-how"
 import { SceneWelcome } from "@/components/scene-welcome"
+import { SceneWhy } from "@/components/scene-why"
 import { World } from "@/components/world"
 
 const GITHUB_URL = "https://github.com/c-panagopoulos/GmailReader"
@@ -29,6 +30,7 @@ export function Story() {
       <main>
         <SceneWelcome ref={welcome} progress={scrollYProgress} />
         <SceneFlood />
+        <SceneWhy />
         <SceneHow />
 
         <section id="demo" tabIndex={-1} className="pane items-center text-center outline-none">
