@@ -222,7 +222,7 @@ const middle = 132; // of the space below the header, for one line of text
 
 // Without tabs only while there is nothing to switch to, e.g. before the first answer.
 export function messageScreen(title: string, details: string, now: number, tabs?: Tabs): Screen {
-  const areas = tabs ? tabsHeader(tabs, now) : header("GmailReader", now);
+  const areas = tabs ? tabsHeader(tabs, now) : header("Glint", now);
   areas.push(centered("message", details ? middle - 14 : middle, title));
   if (details) areas.push(centered("details", middle + 16, details, dim));
   return areas;
@@ -234,7 +234,7 @@ export function loadingScreen(title: string, frame: number, now: number, tabs?: 
   const message = centered("message", middle, `${title}...`);
   const dotsX = message.x + getTextWidth(title);
   return [
-    ...(tabs ? tabsHeader(tabs, now) : header("GmailReader", now)),
+    ...(tabs ? tabsHeader(tabs, now) : header("Glint", now)),
     { ...message, content: title, width: dotsX - message.x },
     { ...message, name: "dots", x: dotsX, width: width - dotsX, content: ".".repeat(frame % 4) },
   ];

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>GmailReader for G2</title>
+    <title>Glint for G2</title>
     <style>
       :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
       body { margin: 0; padding: 32px 20px; }
@@ -16,14 +16,14 @@
   </head>
   <body>
     <!-- This page is what the phone shows. The glasses are drawn by src/main.ts. -->
-    <h1>GmailReader</h1>
+    <h1>Glint</h1>
     <p id="status">Waiting for the Even Realities app. Open this page from there.</p>
     <form id="key-form" hidden>
       <label for="key">Key of your server (G2_API_KEY)</label>
       <input id="key" type="password" autocomplete="off" required />
       <button>Save</button>
     </form>
-    <p>Swipe to choose, tap to open, double tap to go back or leave. Swipe up to the first line and tap to switch between emails and to-dos. Tap an open email to add its to-do. Tap and hold to clear the emails from the list (not from Gmail).</p>
+    <p>Swipe to choose, tap to open, double tap to go back or leave. Swipe past the first or the last line and tap to switch between emails and to-dos. Tap an open email to add its to-do. Tap and hold to clear the emails from the list (not from Gmail).</p>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

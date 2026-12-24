@@ -12,7 +12,7 @@ export function SceneWhat() {
     <section className="pane">
       <div className="grid items-center gap-x-[5vw] gap-y-10 lg:grid-cols-2">
         <div className="grid gap-6">
-          <h2 className="text-large font-light text-balance">GmailReader is an app for smart glasses.</h2>
+          <h2 className="text-large font-light text-balance">Glint is an app for smart glasses.</h2>
           <p className="max-w-[30em] text-note text-pretty">
             A language model on my own server reads my Gmail and picks the few emails that matter. I see
             them in front of me, with a short summary and a recommended to-do.

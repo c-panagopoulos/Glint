@@ -1,5 +1,5 @@
 // Run from the project root: npm run pack:glasses
-// Builds the app that is installed on the phone: glasses/build/gmailreader.ehpk
+// Builds the app that is installed on the phone: glasses/build/glint.ehpk
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -24,4 +24,4 @@ manifest.permissions[0].whitelist = [server];
 mkdirSync(`${folder}build`, { recursive: true });
 writeFileSync(`${folder}build/app.json`, JSON.stringify(manifest, null, 2));
 
-run("evenhub", "pack", "build/app.json", "build/app", "-o", "build/gmailreader.ehpk");
+run("evenhub", "pack", "build/app.json", "build/app", "-o", "build/glint.ehpk");

@@ -9,7 +9,7 @@ import { SceneWelcome } from "@/components/scene-welcome"
 import { SceneWhy } from "@/components/scene-why"
 import { World } from "@/components/world"
 
-const GITHUB_URL = "https://github.com/c-panagopoulos/GmailReader"
+const GITHUB_URL = "https://github.com/c-panagopoulos/Glint"
 const VIDEO_URL =
   "https://commons.wikimedia.org/wiki/File:Walk_on_an_Autumn_Night_in_Shanghai,_China_4K_HDR.webm"
 

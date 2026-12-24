@@ -68,7 +68,7 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
 }
 
 const GREETING = "Welcome to the world"
-const EXPLANATION = "GmailReader shows me the emails that matter, on my smart glasses."
+const EXPLANATION = "Glint shows me the emails that matter, on my smart glasses."
 
 /** A display that switches on as you scroll: two short flickers, then steady light. */
 function switchOn(progress: number) {
