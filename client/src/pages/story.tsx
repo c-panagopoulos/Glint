@@ -1,8 +1,7 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { useRef } from "react"
 
-import { DisplayContent } from "@/components/display-content"
-import { GlassesDisplay } from "@/components/glasses-display"
+import { GlassesDemo } from "@/components/glasses-demo"
 import { SceneFlood } from "@/components/scene-flood"
 import { SceneHow } from "@/components/scene-how"
 import { SceneWelcome } from "@/components/scene-welcome"
@@ -32,18 +31,14 @@ export function Story() {
         <SceneFlood />
         <SceneHow />
 
-        <section id="demo" tabIndex={-1} className="pane outline-none">
-          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,576px)] lg:gap-[6vw]">
-            <div>
-              <h2 className="text-giant font-light">Try it.</h2>
-              <p className="mt-5.5 max-w-[19em] text-note text-pretty">
-                This is what I see. The real display has 576&nbsp;×&nbsp;288&nbsp;pixels.
-              </p>
-            </div>
-            <GlassesDisplay>
-              <DisplayContent />
-            </GlassesDisplay>
+        <section id="demo" tabIndex={-1} className="pane items-center text-center outline-none">
+          <div>
+            <h2 className="text-large font-light">Try it.</h2>
+            <p className="mt-2 text-note text-pretty">
+              This is what I see: the same app that runs on my glasses, with invented emails.
+            </p>
           </div>
+          <GlassesDemo />
         </section>
 
         <section className="pane">

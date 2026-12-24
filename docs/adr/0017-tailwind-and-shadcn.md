@@ -1,6 +1,6 @@
 # 0017. Tailwind and shadcn/ui for the dashboard
 
-- Status: Accepted
+- Status: Superseded by [0025](0025-story-and-daily-page.md)
 - Date: 2026-12-23
 
 ## Context

@@ -20,7 +20,7 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0014 | [Store results, not email bodies](0014-store-results-not-bodies.md) | 2026-12-23 |
 | 0015 | [Check for new email every minute](0015-check-every-minute.md) | 2026-12-23 |
 | 0016 | [A demo that runs only in the browser](0016-demo-in-the-browser.md) | 2026-12-23 |
-| 0017 | [Tailwind and shadcn/ui for the dashboard](0017-tailwind-and-shadcn.md) | 2026-12-23 |
+| 0017 | [Tailwind and shadcn/ui for the dashboard](0017-tailwind-and-shadcn.md) (superseded by 0025) | 2026-12-23 |
 | 0018 | [The G2 app as text only, without React](0018-glasses-app.md) | 2026-12-23 |
 | 0019 | [The phone reaches the server through Tailscale](0019-tailscale-for-the-phone.md) | 2026-12-23 |
 | 0020 | [Notifications through ntfy and the phone](0020-notifications-through-ntfy.md) | 2026-12-23 |
@@ -28,3 +28,4 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0022 | [Fewer emails per screen, and the full text in pages](0022-glasses-pages.md) | 2026-12-24 |
 | 0023 | [Clear the list, and drop emails after five days](0023-clear-the-list.md) | 2026-12-24 |
 | 0024 | [A to-do list from the emails](0024-to-do-list.md) | 2026-12-24 |
+| 0025 | [A story for visitors and a separate daily page](0025-story-and-daily-page.md) | 2026-12-24 |
