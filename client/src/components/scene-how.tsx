@@ -5,10 +5,11 @@ import { ramp, useFocus } from "@/lib/timeline"
 
 const STEPS = [
   { name: "Gmail", does: "receives everything.", from: -0.1 },
-  { name: "A language model on my own server", does: "reads every email and decides what matters.", from: 0.18 },
+  { name: "A language model on my own server", does: "reads every email, decides what matters and writes a short summary.", from: 0.18 },
   { name: "My glasses", does: "show what is left.", from: 0.38 },
 ]
 const PROMISE = "No outside AI company reads the emails."
+const SAFETY = "The app can read my Gmail but never change it, and I tested the model against emails that try to trick it."
 
 export function SceneHow() {
   return useReducedMotion() ? <StillHow /> : <MovingHow />
@@ -30,7 +31,7 @@ function MovingHow() {
           ))}
         </motion.div>
         <motion.div style={promise} className="pane absolute inset-0">
-          <p className="max-w-[13.5em] text-giant font-light text-balance">{PROMISE}</p>
+          <Privacy />
         </motion.div>
       </div>
     </section>
@@ -60,6 +61,15 @@ function Step({ name, does }: StepProps) {
   )
 }
 
+function Privacy() {
+  return (
+    <>
+      <p className="max-w-[13.5em] text-giant font-light text-balance">{PROMISE}</p>
+      <p className="max-w-[34em] text-note text-pretty">{SAFETY}</p>
+    </>
+  )
+}
+
 function StillHow() {
   return (
     <>
@@ -72,7 +82,7 @@ function StillHow() {
         ))}
       </section>
       <section className="pane">
-        <p className="max-w-[13.5em] text-giant font-light text-balance">{PROMISE}</p>
+        <Privacy />
       </section>
     </>
   )
