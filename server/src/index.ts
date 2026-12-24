@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import compression from "compression";
 import express from "express";
 import { EmailIdsSchema, TodoRequestSchema } from "@gmail-reader/shared";
 import { z } from "zod";
@@ -129,6 +130,9 @@ app.get("/api/emails/:id", async (req, res) => {
 // The built pages (npm run build), on the same address as the API: the phone needs one
 // address only, and no CORS. During development Vite serves them instead.
 const folder = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+app.use(compression());
+// The names of the files in /assets change with their content, so a browser can keep them.
+app.use("/assets", express.static(folder("../../client/dist/assets"), { immutable: true, maxAge: "1y" }));
 app.use("/g2", express.static(folder("../../glasses/dist")));
 app.use(express.static(folder("../../client/dist")));
 // The daily page is the same file as the story: the page itself looks at the address.

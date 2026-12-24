@@ -1,8 +1,8 @@
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react"
+import { motion, useReducedMotion, useTransform, type MotionValue } from "motion/react"
 import { useRef } from "react"
 
 import { NOISE, type NoiseEmail } from "@/data/noise"
-import { ease, ramp, useFocus } from "@/lib/timeline"
+import { ease, ramp, useFocus, useSceneProgress } from "@/lib/timeline"
 
 const REMAINING = [
   // `start` is where the email hides in the flood, relative to its final place.
@@ -17,17 +17,17 @@ export function SceneFlood() {
 
 function MovingFlood() {
   const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress: progress } = useScroll({ target: ref, offset: ["start start", "end end"] })
+  const progress = useSceneProgress(ref)
 
   const dozens = useFocus(progress, (p) => 1 - ramp(p, 0.13, 0.18))
   const lost = useFocus(progress, (p) => Math.min(ramp(p, 0.49, 0.53), 1 - ramp(p, 0.65, 0.69)))
   const remain = useFocus(progress, (p) => ramp(p, 0.8, 0.86))
 
   return (
-    <section ref={ref} className="relative h-[640vh]">
+    <section ref={ref} className="relative h-[540vh]">
       <div className="sticky top-0 h-svh overflow-hidden">
         <div aria-hidden="true" className="absolute inset-0 mask-t-from-[calc(100%-130px)] mask-t-to-[calc(100%-64px)]">
-          {NOISE.map((email) => (
+          {FLOOD.map((email) => (
             <Noise key={email.subject} email={email} progress={progress} />
           ))}
         </div>
@@ -54,6 +54,9 @@ function MovingFlood() {
   )
 }
 
+/** A small screen is full with fewer emails, and a phone draws them faster. */
+const FLOOD = window.innerWidth < 640 ? NOISE.filter((_, index) => index % 5 < 3) : NOISE
+
 /** While text is on top of the flood, the flood is almost dark. */
 const DIM = 0.86
 
@@ -64,12 +67,17 @@ function Noise({ email, progress }: { email: NoiseEmail; progress: MotionValue<n
     const gone = 1 - ramp(p, 0.66, 0.75)
     return ramp(p, from, from + 0.05) * (0.42 + 0.5 * near) * quiet * gone
   })
-  const scale = useTransform(progress, (p) => 0.72 + 0.28 * ease(ramp(p, from, from + 0.05)) + near * 0.34 * p)
+  // Always below 1: the browser draws the text once at its full size, and then only moves it.
+  const largest = 1 + near * 0.34
+  const scale = useTransform(progress, (p) => {
+    const arrived = 0.72 + 0.28 * ease(ramp(p, from, from + 0.05))
+    return (arrived + near * 0.34 * p) / largest
+  })
 
   return (
     <motion.span
-      style={{ opacity, scale, left: `${left}%`, top: `${top}%`, fontSize: 15 + near * near * 34 }}
-      className="absolute origin-left whitespace-nowrap"
+      style={{ opacity, scale, left: `${left}%`, top: `${top}%`, fontSize: (15 + near * near * 34) * largest }}
+      className="absolute origin-left whitespace-nowrap text-shadow-none will-change-[transform,opacity]"
     >
       {subject}
     </motion.span>
@@ -95,7 +103,7 @@ function Remaining({ subject, sender, start, progress, senderStyle }: RemainingP
   const scale = useTransform(progress, (p) => 1 - (1 - start.scale) * away(p))
 
   return (
-    <motion.div style={{ opacity, x, y, scale }} className="origin-top-left">
+    <motion.div style={{ opacity, x, y, scale }} className="origin-top-left will-change-[transform,opacity]">
       <p className="max-w-[15em] text-large font-light text-balance">{subject}</p>
       <motion.p style={senderStyle} className="mt-2.5 text-note text-lens-low">
         {sender}

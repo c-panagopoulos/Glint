@@ -10,9 +10,13 @@
   "dependencies": {
     "@gmail-reader/shared": "0.1.0",
     "@googleapis/gmail": "^22.2.0",
+    "compression": "^1.8.2",
     "express": "^5.3.0",
     "google-auth-library": "^11.4.1",
     "html-to-text": "^10.0.1",
     "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/compression": "^1.8.1"
   }
 }

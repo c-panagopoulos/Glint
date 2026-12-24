@@ -1,4 +1,5 @@
-import { useTransform, type MotionValue } from "motion/react"
+import { useScroll, useSpring, useTransform, type MotionValue } from "motion/react"
+import type { RefObject } from "react"
 
 /** 0 before `from`, 1 after `to`, a straight line between them. */
 export function ramp(progress: number, from: number, to: number) {
@@ -9,8 +10,20 @@ export function ease(value: number) {
   return value * value * (3 - 2 * value)
 }
 
+/** Phones scroll smoothly on their own, and animated blur is too slow for many of them. */
+const isTouch = window.matchMedia("(pointer: coarse)").matches
+
+/** Scroll progress of a scene, from 0 to 1. The spring hides the steps of a mouse wheel. */
+export function useSceneProgress(scene: RefObject<HTMLElement | null>) {
+  const { scrollYProgress } = useScroll({ target: scene, offset: ["start start", "end end"] })
+  const smooth = useSpring(scrollYProgress, { stiffness: 260, damping: 38, mass: 0.6 })
+  return isTouch ? scrollYProgress : smooth
+}
+
+const TRAVEL = 44 // pixels that text moves while it appears or disappears
+
 /**
- * Style for text that comes into focus and goes out of focus again.
+ * Style for text that rises into focus, and later leaves upwards.
  * `opacity` maps scroll progress (0 to 1) to visibility (0 to 1).
  */
 export function useFocus(
@@ -18,10 +31,13 @@ export function useFocus(
   opacity: (progress: number) => number
 ) {
   const shown = useTransform(progress, opacity)
-  return {
-    opacity: shown,
-    filter: useTransform(shown, (value) => `blur(${((1 - value) * 9).toFixed(1)}px)`),
-    // Hidden text must not be selectable or cover what is below it.
-    visibility: useTransform(shown, (value) => (value > 0.004 ? "visible" : "hidden")),
-  }
+  const y = useTransform(progress, (p) => {
+    const leaving = opacity(p + 0.002) < opacity(p)
+    return (1 - ease(opacity(p))) * (leaving ? -TRAVEL : TRAVEL)
+  })
+  const filter = useTransform(shown, (value) => (value < 1 ? `blur(${((1 - value) * 9).toFixed(1)}px)` : "none"))
+  // Hidden text must not be selectable or cover what is below it.
+  const visibility = useTransform(shown, (value) => (value > 0.004 ? "visible" : "hidden"))
+
+  return { opacity: shown, y, visibility, ...(!isTouch && { filter }) }
 }

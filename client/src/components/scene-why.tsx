@@ -1,7 +1,7 @@
-import { motion, useReducedMotion, useScroll } from "motion/react"
+import { motion, useReducedMotion } from "motion/react"
 import { useRef } from "react"
 
-import { ramp, useFocus } from "@/lib/timeline"
+import { ramp, useFocus, useSceneProgress } from "@/lib/timeline"
 
 const TITLE = "Why I built it"
 const CHECKING = "I kept opening Gmail to make sure I had not missed something important."
@@ -15,14 +15,14 @@ export function SceneWhy() {
 
 function MovingWhy() {
   const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress: progress } = useScroll({ target: ref, offset: ["start start", "end end"] })
+  const progress = useSceneProgress(ref)
   const title = useFocus(progress, (p) => 1 - ramp(p, 0.62, 0.68))
   const checking = useFocus(progress, (p) => 1 - ramp(p, 0.27, 0.33))
   const forgetting = useFocus(progress, (p) => Math.min(ramp(p, 0.35, 0.42), 1 - ramp(p, 0.62, 0.68)))
   const now = useFocus(progress, (p) => ramp(p, 0.72, 0.8))
 
   return (
-    <section ref={ref} className="relative h-[460vh]">
+    <section ref={ref} className="relative h-[400vh]">
       <div className="sticky top-0 h-svh overflow-hidden">
         <motion.h2 style={title} className="absolute inset-x-[8vw] top-[16vh] text-note text-lens-low">
           {TITLE}

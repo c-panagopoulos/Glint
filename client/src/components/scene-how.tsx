@@ -1,7 +1,7 @@
-import { motion, useReducedMotion, useScroll, type MotionValue } from "motion/react"
+import { motion, useReducedMotion, type MotionValue } from "motion/react"
 import { useRef } from "react"
 
-import { ramp, useFocus } from "@/lib/timeline"
+import { ramp, useFocus, useSceneProgress } from "@/lib/timeline"
 
 const STEPS = [
   { name: "Gmail", does: "receives everything.", from: -0.1 },
@@ -17,12 +17,12 @@ export function SceneHow() {
 
 function MovingHow() {
   const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress: progress } = useScroll({ target: ref, offset: ["start start", "end end"] })
+  const progress = useSceneProgress(ref)
   const steps = useFocus(progress, (p) => 1 - ramp(p, 0.62, 0.7))
   const promise = useFocus(progress, (p) => ramp(p, 0.74, 0.84))
 
   return (
-    <section ref={ref} className="relative h-[420vh]">
+    <section ref={ref} className="relative h-[360vh]">
       <div className="sticky top-0 h-svh overflow-hidden">
         <motion.div style={steps} className="pane absolute inset-0 gap-[5.5vh]">
           <h2 className="sr-only">How it works</h2>
@@ -44,9 +44,9 @@ interface StepProps {
 }
 
 function MovingStep({ from, progress, ...step }: StepProps & { from: number; progress: MotionValue<number> }) {
-  const { opacity, filter } = useFocus(progress, (p) => ramp(p, from, from + 0.1))
+  const style = useFocus(progress, (p) => ramp(p, from, from + 0.1))
   return (
-    <motion.div style={{ opacity, filter }}>
+    <motion.div style={style}>
       <Step {...step} />
     </motion.div>
   )

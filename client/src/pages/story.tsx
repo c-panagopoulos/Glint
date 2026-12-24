@@ -1,13 +1,18 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
-import { useRef } from "react"
+import { lazy, Suspense, useRef } from "react"
 
-import { GlassesDemo } from "@/components/glasses-demo"
+import { ProgressLine } from "@/components/progress-line"
+import { Reveal } from "@/components/reveal"
 import { SceneFlood } from "@/components/scene-flood"
 import { SceneHow } from "@/components/scene-how"
 import { SceneWhat } from "@/components/scene-what"
 import { SceneWelcome } from "@/components/scene-welcome"
 import { SceneWhy } from "@/components/scene-why"
 import { World } from "@/components/world"
+import { useSceneProgress } from "@/lib/timeline"
+
+// The app of the glasses is large and far below, so the page does not wait for it.
+const GlassesDemo = lazy(() => import("@/components/glasses-demo").then((m) => ({ default: m.GlassesDemo })))
 
 const GITHUB_URL = "https://github.com/c-panagopoulos/Glint"
 const VIDEO_URL =
@@ -15,14 +20,15 @@ const VIDEO_URL =
 
 export function Story() {
   const welcome = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({ target: welcome, offset: ["start start", "end end"] })
+  const opening = useSceneProgress(welcome)
+  const { scrollYProgress: page } = useScroll()
   const reduced = useReducedMotion()
   // White before the glasses are on, like all text without them.
-  const linkColor = useTransform(scrollYProgress, (p) => (p < 0.3 && !reduced ? "#eef2ef" : "#7dffa8"))
+  const linkColor = useTransform(opening, (p): string => (p < 0.3 && !reduced ? "#eef2ef" : "#7dffa8"))
 
   return (
     <>
-      <World opening={reduced ? undefined : scrollYProgress} />
+      <World opening={reduced ? undefined : opening} />
       <motion.a
         href="#demo"
         style={{ color: linkColor }}
@@ -30,28 +36,33 @@ export function Story() {
       >
         Skip to the demo
       </motion.a>
+      <ProgressLine progress={page} color={linkColor} />
       <main>
-        <SceneWelcome ref={welcome} progress={scrollYProgress} />
+        <SceneWelcome ref={welcome} progress={opening} />
         <SceneWhat />
         <SceneFlood />
         <SceneWhy />
         <SceneHow />
 
         <section id="demo" tabIndex={-1} className="pane items-center text-center outline-none">
-          <div>
+          <Reveal>
             <h2 className="text-large font-light">Try it.</h2>
             <p className="mt-2 text-note text-pretty">
               This is what I see: the same app that runs on my glasses, with invented emails.
             </p>
-          </div>
-          <GlassesDemo />
+          </Reveal>
+          <Suspense fallback={<div className="min-h-[70svh]" />}>
+            <GlassesDemo />
+          </Suspense>
         </section>
 
         <section className="pane">
-          <h2 className="text-note text-lens-low">How I built it</h2>
-          <p className="max-w-[13.5em] text-giant font-light text-balance">
-            React, TypeScript, Express, PostgreSQL and a local LLM.
-          </p>
+          <Reveal className="grid gap-7">
+            <h2 className="text-note text-lens-low">How I built it</h2>
+            <p className="max-w-[13.5em] text-giant font-light text-balance">
+              React, TypeScript, Express, PostgreSQL and a local LLM.
+            </p>
+          </Reveal>
           <p className="mt-[3vh] text-[clamp(1.625rem,2.8vw,2.75rem)] font-light">
             <a href={GITHUB_URL}>See the code on GitHub</a>
           </p>

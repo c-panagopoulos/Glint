@@ -29,7 +29,7 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
   }
 
   return (
-    <section ref={ref} className="relative h-[380vh]">
+    <section ref={ref} className="relative h-[340vh]">
       <h1 className="sr-only">Welcome to the world the way I see it.</h1>
       <div className="sticky top-0 h-svh overflow-hidden text-center">
         <motion.div aria-hidden="true" style={before} className="absolute inset-0">
