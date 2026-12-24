@@ -1,6 +1,7 @@
 import { motion, useReducedMotion, useTransform, type MotionValue } from "motion/react"
 
 import { cn } from "@/lib/cn"
+import { TURN_ROOM, useHeadTurn } from "@/lib/head-turn"
 import { lensMask, merged } from "@/lib/lenses"
 import { ease, ramp } from "@/lib/timeline"
 
@@ -36,13 +37,17 @@ function ThroughGlasses({ progress }: { progress: MotionValue<number> }) {
   const mask = useTransform(progress, lensMask)
   const scale = useTransform(progress, (p) => 1.3 - 0.3 * ease(merged(p)))
   const shade = useTransform(progress, (p) => 0.3 + 0.24 * merged(p))
+  const turn = useHeadTurn()
   const edge = useTransform(progress, (p) => ramp(merged(p), 0.7, 1))
 
   return (
     <>
       <motion.div style={{ mask }} className="absolute inset-0 overflow-hidden">
         <motion.div style={{ scale }} className="absolute inset-0">
-          <Footage />
+          {/* x is in percent of this layer, which is a little wider than the screen. */}
+          <motion.div style={{ x: turn, left: `-${TURN_ROOM}`, right: `-${TURN_ROOM}` }} className="absolute inset-y-0">
+            <Footage />
+          </motion.div>
         </motion.div>
         <motion.div style={{ opacity: shade }} className="absolute inset-0 bg-night" />
       </motion.div>
