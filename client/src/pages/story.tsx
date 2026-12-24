@@ -39,7 +39,7 @@ export function Story() {
         <SceneWhat />
         <SceneFlood />
 
-        <section id="demo" tabIndex={-1} className="pane items-center text-center outline-none">
+        <section id="demo" tabIndex={-1} className="pane outline-none max-lg:items-center max-lg:text-center">
           <Reveal>
             <h2 className="statement text-large">Try it.</h2>
             <p className="mt-2 text-note text-quiet text-pretty">

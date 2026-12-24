@@ -10,6 +10,18 @@
   --color-voice: #f3f5f2;
   --color-quiet: #bfc8c2;
   --color-lens: #7dffa8;
+  /* A soft wave that says "click here". */
+  --animate-beckon: beckon 1.8s ease-out infinite;
+  @keyframes beckon {
+    from {
+      box-shadow: 0 0 0 0 rgb(239 255 244 / 0.55);
+    }
+    70%,
+    to {
+      box-shadow: 0 0 0 14px rgb(239 255 244 / 0);
+    }
+  }
+
   --color-night: #050907;
   --color-focus: #effff4;
 
