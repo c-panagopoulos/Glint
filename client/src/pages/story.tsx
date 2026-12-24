@@ -9,6 +9,8 @@ import { SceneWhy } from "@/components/scene-why"
 import { World } from "@/components/world"
 
 const GITHUB_URL = "https://github.com/c-panagopoulos/GmailReader"
+const VIDEO_URL =
+  "https://commons.wikimedia.org/wiki/File:Walk_on_an_Autumn_Night_in_Shanghai,_China_4K_HDR.webm"
 
 export function Story() {
   const welcome = useRef<HTMLElement>(null)
@@ -50,6 +52,10 @@ export function Story() {
           </p>
           <p className="mt-[3vh] text-[clamp(1.625rem,2.8vw,2.75rem)] font-light">
             <a href={GITHUB_URL}>See the code on GitHub</a>
+          </p>
+          <p className="mt-[6vh] text-base text-lens-low">
+            Video: part of <a href={VIDEO_URL}>Walk on an Autumn Night in Shanghai</a> by LOVE SHANGHAI,{" "}
+            <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, blurred and slowed down.
           </p>
         </section>
       </main>
