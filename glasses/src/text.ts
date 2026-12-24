@@ -1,5 +1,7 @@
 import { getTextWidth, pxTruncate } from "@evenrealities/pretext";
 
+export { getTextWidth };
+
 // Text helpers that know how wide each letter is on the glasses.
 
 // Any spaces and line breaks become one space, so a subject always stays on one line.

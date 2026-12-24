@@ -58,8 +58,8 @@ export const InboxStateSchema = z.object({
 // What GET /api/emails/:id returns: the text comes from Gmail, we do not store it.
 export const FullEmailSchema = z.object({ id: z.string(), text: z.string() });
 
-// What POST /api/emails/clear receives.
-export const ClearEmailsSchema = z.object({ ids: z.array(z.string()).max(500) });
+// What POST /api/emails/clear and POST /api/emails/restore receive.
+export const EmailIdsSchema = z.object({ ids: z.array(z.string()).max(500) });
 
 // What POST /api/todos and POST /api/todos/done receive.
 export const TodoRequestSchema = z.object({ emailId: z.string() });

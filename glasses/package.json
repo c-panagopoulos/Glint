@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./app": "./src/app.ts",
+    "./screen": "./src/screen.ts",
+    "./text": "./src/text.ts"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build"

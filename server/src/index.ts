@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { ClearEmailsSchema, TodoRequestSchema } from "@gmail-reader/shared";
+import { EmailIdsSchema, TodoRequestSchema } from "@gmail-reader/shared";
 import { z } from "zod";
 import { allowG2App } from "./apiKey.ts";
 import { type EmailSource, fakeSource } from "./emailSource.ts";
@@ -9,7 +9,7 @@ import { cleanEmailText } from "./cleanEmailText.ts";
 import { findClassified, prepareDatabase } from "./emailStore.ts";
 import { createOAuthClient, getAuthUrl, loadAuthorizedClient, saveTokensFromCode } from "./gmail/auth.ts";
 import { gmailSource } from "./gmail/fetchEmails.ts";
-import { acceptTodo, clearEmails, completeTodo, getInboxState, refreshInbox } from "./inboxState.ts";
+import { acceptTodo, clearEmails, completeTodo, getInboxState, refreshInbox, restoreEmails } from "./inboxState.ts";
 import { llmClassifier, model } from "./llmClassifier.ts";
 
 const app = express();
@@ -65,12 +65,23 @@ app.get("/api/emails", (_req, res) => {
 // Hides emails from the dashboard and the glasses, not from Gmail. The caller says which ones,
 // so an email that arrived a moment ago and was not seen yet stays.
 app.post("/api/emails/clear", express.json(), async (req, res) => {
-  const body = ClearEmailsSchema.safeParse(req.body);
+  const body = EmailIdsSchema.safeParse(req.body);
   if (!body.success) {
     res.status(400).json({ error: "Send the ids of the emails as JSON" });
     return;
   }
   await clearEmails(body.data.ids);
+  res.json(getInboxState());
+});
+
+// The undo of clear.
+app.post("/api/emails/restore", express.json(), async (req, res) => {
+  const body = EmailIdsSchema.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: "Send the ids of the emails as JSON" });
+    return;
+  }
+  await restoreEmails(body.data.ids);
   res.json(getInboxState());
 });
 
@@ -120,6 +131,8 @@ app.get("/api/emails/:id", async (req, res) => {
 const folder = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 app.use("/g2", express.static(folder("../../glasses/dist")));
 app.use(express.static(folder("../../client/dist")));
+// The daily page is the same file as the story: the page itself looks at the address.
+app.get("/today", (_req, res) => res.sendFile("index.html", { root: folder("../../client/dist") }));
 
 await prepareDatabase();
 

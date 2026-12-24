@@ -11,6 +11,7 @@ import {
   markCleared,
   markNotified,
   saveClassified,
+  unmarkCleared,
 } from "./emailStore.ts";
 import { sortInbox } from "./inbox.ts";
 import { chooseUrgency, notificationsOn, sendNotification } from "./notify.ts";
@@ -44,6 +45,15 @@ export async function clearEmails(ids: string[]): Promise<void> {
   await markCleared(ids);
   for (const id of ids) cleared.add(id);
   show(state.emails);
+}
+
+// The undo of clearEmails.
+export async function restoreEmails(ids: string[]): Promise<void> {
+  await unmarkCleared(ids);
+  const restored = await findClassified(ids);
+  for (const id of ids) cleared.delete(id);
+  const others = state.emails.filter((email) => !ids.includes(email.id));
+  show([...others, ...restored]);
 }
 
 // False when the email has nothing to add.

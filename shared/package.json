@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/email.ts",
     "./demo": "./src/demoInbox.ts",
-    "./format": "./src/format.ts"
+    "./format": "./src/format.ts",
+    "./inbox-api": "./src/inboxApi.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

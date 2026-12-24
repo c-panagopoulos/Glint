@@ -1,38 +1,100 @@
-import { useState } from "react"
+import type { InboxState, Todo } from "@gmail-reader/shared"
+import { useEffect, useRef, useState } from "react"
 
-import { SAMPLE_EMAILS, SAMPLE_TASKS, type ImportantEmail, type Task } from "@/data/today"
+import { inboxApi } from "@/lib/inbox-api"
 
-interface TodayData {
-  emails: ImportantEmail[]
-  tasks: Task[]
+const POLL_SECONDS = 15
+
+export interface Task {
+  id: string
+  text: string
+  done: boolean
 }
 
-const EMPTY: TodayData = { emails: [], tasks: [] }
-
-/**
- * Everything the daily page needs. It holds sample data in memory:
- * replace the three functions and the first value with calls to your server.
- */
+/** Everything the daily page needs. It asks for the inbox again every few seconds. */
 export function useToday() {
-  const [data, setData] = useState<TodayData>({ emails: SAMPLE_EMAILS, tasks: SAMPLE_TASKS })
-  const [cleared, setCleared] = useState<TodayData>()
+  const [inbox, setInbox] = useState<InboxState>()
+  const [connectionFailed, setConnectionFailed] = useState(false)
+  const [changeFailed, setChangeFailed] = useState(false)
+  // The server sends only open to-dos. Those finished here stay visible until the page closes.
+  const [done, setDone] = useState<Todo[]>([])
+  const [clearedIds, setClearedIds] = useState<string[]>([])
+  const changes = useRef(0)
+
+  async function load() {
+    const before = changes.current
+    try {
+      const next = await inboxApi.load()
+      // An answer from before a change would bring the old list back for a moment.
+      if (changes.current === before) setInbox(next)
+      setConnectionFailed(false)
+    } catch (error) {
+      console.error(error)
+      setConnectionFailed(true) // the last emails stay on the page
+    }
+  }
+
+  useEffect(() => {
+    void load()
+    const timer = setInterval(load, POLL_SECONDS * 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  /** Returns false when the server did not accept the change. */
+  async function change(send: () => Promise<InboxState>) {
+    changes.current++
+    try {
+      const next = await send()
+      changes.current++
+      setInbox(next)
+      setChangeFailed(false)
+      return true
+    } catch (error) {
+      console.error(error)
+      setChangeFailed(true)
+      return false
+    }
+  }
+
+  const emails = (inbox?.emails ?? []).filter((email) => email.classification.priority !== "low")
+  const open = inbox?.todos ?? []
+  const finished = done.filter((todo) => !open.some((other) => other.emailId === todo.emailId))
+  const tasks: Task[] = [
+    ...open.map((todo) => ({ id: todo.emailId, text: todo.text, done: false })),
+    ...finished.map((todo) => ({ id: todo.emailId, text: todo.text, done: true })),
+  ]
 
   return {
-    ...data,
-    canUndo: cleared !== undefined,
-    toggleTask(id: string) {
-      setData((current) => ({
-        ...current,
-        tasks: current.tasks.map((task) => (task.id === id ? { ...task, done: !task.done } : task)),
-      }))
+    emails,
+    tasks,
+    loading: !inbox && !connectionFailed,
+    /** The first check after the server started is not ready yet. */
+    checking: inbox !== undefined && inbox.updatedAt === null && !inbox.error,
+    unavailable: !inbox && connectionFailed,
+    connectionFailed,
+    changeFailed,
+    problem: inbox?.error ?? undefined,
+    canUndo: clearedIds.length > 0,
+
+    retry: load,
+    loadText: inboxApi.loadText,
+    addTask: (emailId: string) => change(() => inboxApi.addTodo(emailId)),
+
+    async toggleTask(id: string) {
+      const todo = open.find((other) => other.emailId === id)
+      if (!todo) return change(() => inboxApi.addTodo(id)) // it was done: open it again
+      setDone((current) => [todo, ...current.filter((other) => other.emailId !== id)])
+      return change(() => inboxApi.finishTodo(id))
     },
-    clearAll() {
-      setCleared(data)
-      setData(EMPTY)
+
+    /** Hides the emails of this page. Nothing changes in Gmail, and the to-dos stay. */
+    async clearAll() {
+      const ids = emails.map((email) => email.id)
+      if (await change(() => inboxApi.clear(ids))) setClearedIds(ids)
     },
-    undoClear() {
-      if (cleared) setData(cleared)
-      setCleared(undefined)
+
+    async undoClear() {
+      if (await change(() => inboxApi.restore(clearedIds))) setClearedIds([])
     },
   }
 }

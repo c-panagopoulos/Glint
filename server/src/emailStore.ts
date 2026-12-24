@@ -94,6 +94,11 @@ export async function markCleared(ids: string[]): Promise<void> {
   );
 }
 
+// Shows cleared emails again.
+export async function unmarkCleared(ids: string[]): Promise<void> {
+  await pool.query("UPDATE emails SET cleared = false WHERE id = ANY($1)", [ids]);
+}
+
 // Returns the ids that were cleared, out of the ones asked for.
 export async function findCleared(ids: string[]): Promise<string[]> {
   const { rows } = await pool.query("SELECT id FROM emails WHERE cleared AND id = ANY($1)", [ids]);

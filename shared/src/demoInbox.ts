@@ -1,4 +1,5 @@
 import type { Category, ClassifiedEmail, InboxState, Priority, Todo } from "./email.ts";
+import type { InboxApi } from "./inboxApi.ts";
 
 // Invented emails with ready answers, so the demo needs no server, Gmail or LLM.
 type DemoEmail = [
@@ -46,12 +47,37 @@ export function createDemoInbox(): InboxState {
   };
 }
 
-export function toTodo({ id, from, subject, classification }: ClassifiedEmail): Todo {
+function toTodo({ id, from, subject, classification }: ClassifiedEmail): Todo {
   return { emailId: id, text: classification.todo, from, subject, addedAt: new Date().toISOString() };
 }
 
+// Behaves like our server, but the changes live only here, until the page is loaded again.
+export function createDemoApi(): InboxApi {
+  let inbox = createDemoInbox();
+  const all = inbox.emails;
+  const find = (emailId: string) => all.find((email) => email.id === emailId);
+  const change = async (next: Partial<InboxState>) => (inbox = { ...inbox, ...next });
+  const others = (emailId: string) => inbox.todos.filter((todo) => todo.emailId !== emailId);
+
+  return {
+    load: async () => inbox,
+    loadText: async (emailId) => {
+      const email = find(emailId);
+      return email ? getDemoText(email) : "";
+    },
+    addTodo: (emailId) => {
+      const email = find(emailId);
+      return change(email ? { todos: [toTodo(email), ...others(emailId)] } : {});
+    },
+    finishTodo: (emailId) => change({ todos: others(emailId) }),
+    clear: (ids) => change({ emails: inbox.emails.filter((email) => !ids.includes(email.id)) }),
+    restore: (ids) =>
+      change({ emails: all.filter((email) => ids.includes(email.id) || inbox.emails.includes(email)) }),
+  };
+}
+
 // The full text of a demo email. One is long, to show how the pages work.
-export function getDemoText(email: ClassifiedEmail): string {
+function getDemoText(email: ClassifiedEmail): string {
   if (email.classification.category !== "expiring") {
     return `Hello,\n\n${email.classification.summary}\n\nThis email was invented for the demo.`;
   }
