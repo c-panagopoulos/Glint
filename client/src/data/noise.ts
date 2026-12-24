@@ -46,6 +46,6 @@ export const NOISE: NoiseEmail[] = SUBJECTS.map((subject, index) => {
     near,
     left: (index % 3) * 33 - 5 + random() * 17,
     top: 11 + Math.floor(index / 3) * 5.7 + random() * 3.4,
-    from: 0.1 + random() * 0.33,
+    from: 0.08 + random() * 0.25,
   }
 })

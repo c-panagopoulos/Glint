@@ -11,7 +11,7 @@ import { SceneWhy } from "@/components/scene-why"
 import { World } from "@/components/world"
 import { useSceneProgress } from "@/lib/timeline"
 
-// The app of the glasses is large and far below, so the page does not wait for it.
+// The app of the glasses is large and not on the first screens, so the page does not wait for it.
 const GlassesDemo = lazy(() => import("@/components/glasses-demo").then((m) => ({ default: m.GlassesDemo })))
 
 const GITHUB_URL = "https://github.com/c-panagopoulos/Glint"
@@ -38,8 +38,6 @@ export function Story() {
         <SceneWelcome ref={welcome} progress={opening} />
         <SceneWhat />
         <SceneFlood />
-        <SceneWhy />
-        <SceneHow />
 
         <section id="demo" tabIndex={-1} className="pane items-center text-center outline-none">
           <Reveal>
@@ -52,6 +50,9 @@ export function Story() {
             <GlassesDemo />
           </Suspense>
         </section>
+
+        <SceneHow />
+        <SceneWhy />
 
         <section className="pane">
           <Reveal className="grid gap-7">

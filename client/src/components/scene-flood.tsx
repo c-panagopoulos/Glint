@@ -6,8 +6,8 @@ import { ease, ramp, useFocus, useSceneProgress } from "@/lib/timeline"
 
 const REMAINING = [
   // `start` is where the email hides in the flood, relative to its final place.
-  { subject: "An API key expires in 3 days.", sender: "Example Cloud", start: { from: 0.06, x: 9, y: 36, scale: 0.36 } },
-  { subject: "Can you join the interview tomorrow?", sender: "Maria, Example Studio", start: { from: 0.24, x: 40, y: 14, scale: 0.3 } },
+  { subject: "An API key expires in 3 days.", sender: "Example Cloud", start: { from: 0.06, x: 9, y: 22, scale: 0.36 } },
+  { subject: "Can you join the interview tomorrow?", sender: "Maria, Example Studio", start: { from: 0.24, x: 40, y: 22, scale: 0.3 } },
 ]
 
 /** The problem and the solution: one long scene, so the two emails never leave the screen. */
@@ -19,12 +19,12 @@ function MovingFlood() {
   const ref = useRef<HTMLElement>(null)
   const progress = useSceneProgress(ref)
 
-  const dozens = useFocus(progress, (p) => 1 - ramp(p, 0.13, 0.18))
-  const lost = useFocus(progress, (p) => Math.min(ramp(p, 0.49, 0.53), 1 - ramp(p, 0.65, 0.69)))
-  const remain = useFocus(progress, (p) => ramp(p, 0.8, 0.86))
+  const dozens = useFocus(progress, (p) => 1 - ramp(p, 0.1, 0.15))
+  const lost = useFocus(progress, (p) => Math.min(ramp(p, 0.4, 0.44), 1 - ramp(p, 0.62, 0.67)))
+  const remain = useFocus(progress, (p) => ramp(p, 0.78, 0.84))
 
   return (
-    <section ref={ref} className="relative h-[540vh]">
+    <section ref={ref} className="relative h-[380vh]">
       <div className="sticky top-0 h-svh overflow-hidden">
         <div aria-hidden="true" className="absolute inset-0 mask-t-from-[calc(100%-130px)] mask-t-to-[calc(100%-64px)]">
           {FLOOD.map((email) => (
@@ -63,8 +63,8 @@ const DIM = 0.92
 function Noise({ email, progress }: { email: NoiseEmail; progress: MotionValue<number> }) {
   const { subject, near, left, top, from } = email
   const opacity = useTransform(progress, (p) => {
-    const quiet = 1 - DIM * ramp(p, 0.45, 0.5)
-    const gone = 1 - ramp(p, 0.66, 0.75)
+    const quiet = 1 - DIM * ramp(p, 0.37, 0.42)
+    const gone = 1 - ramp(p, 0.64, 0.73)
     return ramp(p, from, from + 0.05) * (0.42 + 0.5 * near) * quiet * gone
   })
   // Always below 1: the browser draws the text once at its full size, and then only moves it.
@@ -93,9 +93,9 @@ interface RemainingProps {
 }
 
 function Remaining({ subject, sender, start, progress, senderStyle }: RemainingProps) {
-  const away = (p: number) => 1 - ease(ramp(p, 0.7, 0.82))
+  const away = (p: number) => 1 - ease(ramp(p, 0.68, 0.8))
   const opacity = useTransform(progress, (p) => {
-    const dim = DIM * ramp(p, 0.45, 0.5) * (1 - ramp(p, 0.67, 0.74))
+    const dim = DIM * ramp(p, 0.37, 0.42) * (1 - ramp(p, 0.65, 0.72))
     return ramp(p, start.from, start.from + 0.03) * (1 - dim)
   })
   const x = useTransform(progress, (p) => `${start.x * away(p)}vw`)
@@ -103,7 +103,7 @@ function Remaining({ subject, sender, start, progress, senderStyle }: RemainingP
   const scale = useTransform(progress, (p) => 1 - (1 - start.scale) * away(p))
   // Grey like the noise, so it is easy to miss. It turns green when the glasses pick it.
   const color = useTransform(progress, (p) => {
-    const picked = ramp(p, 0.68, 0.78) * 100
+    const picked = ramp(p, 0.66, 0.76) * 100
     return `color-mix(in srgb, var(--color-lens) ${picked.toFixed(1)}%, var(--color-quiet))`
   })
 

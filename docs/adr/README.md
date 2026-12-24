@@ -34,3 +34,4 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0028 | [Fast loading and smooth scrolling on phones](0028-fast-loading-and-scrolling.md) | 2026-12-24 |
 | 0029 | [A progress line instead of the scrollbar](0029-progress-line-instead-of-scrollbar.md) | 2026-12-24 |
 | 0030 | [Colour says who speaks](0030-colour-says-who-speaks.md) | 2026-12-24 |
+| 0031 | [A shorter story with an earlier demo](0031-a-shorter-story.md) | 2026-12-25 |

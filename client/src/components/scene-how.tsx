@@ -6,8 +6,8 @@ import { ramp, useFocus, useSceneProgress } from "@/lib/timeline"
 
 const STEPS = [
   { name: "Gmail", does: "receives everything.", from: -0.1 },
-  { name: "A language model on my own server", does: "reads every email, decides what matters and writes a short summary.", from: 0.18 },
-  { name: "My glasses", does: "show what is left.", from: 0.38, onLens: true },
+  { name: "A language model on my own server", does: "reads every email, decides what matters and writes a short summary.", from: 0.08 },
+  { name: "My glasses", does: "show what is left.", from: 0.2, onLens: true },
 ]
 const PROMISE = "No outside AI company reads the emails."
 const SAFETY = "The app can read my Gmail but never change it, and I tested the model against emails that try to trick it."
@@ -19,11 +19,11 @@ export function SceneHow() {
 function MovingHow() {
   const ref = useRef<HTMLElement>(null)
   const progress = useSceneProgress(ref)
-  const steps = useFocus(progress, (p) => 1 - ramp(p, 0.62, 0.7))
-  const promise = useFocus(progress, (p) => ramp(p, 0.74, 0.84))
+  const steps = useFocus(progress, (p) => 1 - ramp(p, 0.56, 0.64))
+  const promise = useFocus(progress, (p) => ramp(p, 0.68, 0.78))
 
   return (
-    <section ref={ref} className="relative h-[360vh]">
+    <section ref={ref} className="relative h-[260vh]">
       <div className="sticky top-0 h-svh overflow-hidden">
         <motion.div style={steps} className="pane absolute inset-0 gap-[5.5vh]">
           <h2 className="sr-only">How it works</h2>
