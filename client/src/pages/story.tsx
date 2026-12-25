@@ -22,6 +22,12 @@ const GlassesDemo = lazy(() => import("@/components/glasses-demo").then((m) => (
 const GITHUB_URL = "https://github.com/c-panagopoulos/Glint"
 const VIDEO_URL =
   "https://commons.wikimedia.org/wiki/File:Walk_on_an_Autumn_Night_in_Shanghai,_China_4K_HDR.webm"
+const LINKS = [
+  { label: "Portfolio", href: "https://cpanagopoulos.dev" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/c-panagopoulos/" },
+  { label: "GitHub", href: "https://github.com/c-panagopoulos" },
+  { label: "Email", href: "mailto:contact@cpanagopoulos.dev" },
+]
 
 export function Story() {
   const welcome = useRef<HTMLDivElement>(null)
@@ -85,15 +91,28 @@ export function Story() {
           <p className="text-[clamp(1.625rem,2.8vw,2.75rem)] font-light">
             <a href={GITHUB_URL} className="drawn-line">See the code on GitHub</a>
           </p>
-          <p className="mt-[1vh] text-base text-quiet">
-            Video: part of <a href={VIDEO_URL} className="drawn-line">Walk on an Autumn Night in Shanghai</a> by LOVE SHANGHAI,{" "}
-            <a href="https://creativecommons.org/licenses/by/3.0/" className="drawn-line">
-              CC BY 3.0
-            </a>
-            , blurred and slowed down.
-          </p>
         </section>
       </main>
+      <footer className="grid gap-2 px-[8vw] pb-8 text-quiet">
+        <div className="flex flex-wrap items-center gap-x-5 sm:gap-x-7">
+          <p className="mr-auto py-2 text-note max-sm:w-full">Built by Charalampos Panagopoulos</p>
+          {LINKS.map(({ label, href }) => (
+            <a key={label} href={href} className="group flex min-h-11 items-center text-note text-voice no-underline">
+              <span className="drawn-line">{label}</span>
+            </a>
+          ))}
+        </div>
+        {/* The licence of the video asks for this on the site itself, but it can be quiet. */}
+        <details className="scroll-mb-8 text-sm" onToggle={(event) => event.currentTarget.scrollIntoView({ block: "nearest" })}>
+          <summary className="w-fit cursor-pointer list-none py-1.5 transition-colors hover:text-voice [&::-webkit-details-marker]:hidden">
+            Video credit
+          </summary>
+          <p className="pt-1">
+            Part of <a href={VIDEO_URL}>Walk on an Autumn Night in Shanghai</a> by LOVE SHANGHAI,{" "}
+            <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, blurred and slowed down.
+          </p>
+        </details>
+      </footer>
     </>
   )
 }
