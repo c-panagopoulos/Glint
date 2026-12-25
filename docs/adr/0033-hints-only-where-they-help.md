@@ -1,6 +1,6 @@
 # 0033. Hints only where they help
 
-- Status: Accepted
+- Status: Accepted. The sentence about the app moved to the next scene later that day, so the first screen has only the title and the hints.
 - Date: 2026-12-25
 
 ## Context

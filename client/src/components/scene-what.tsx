@@ -12,12 +12,12 @@ export function SceneWhat() {
       <div className="grid items-center gap-x-[5vw] gap-y-10 lg:grid-cols-2">
         <div className="grid gap-6">
           <h2 className="statement text-large">
-            <RisingText>Glint is an app for smart glasses.</RisingText>
+            <RisingText>Glint shows me the emails that matter, on my smart glasses.</RisingText>
           </h2>
           <Reveal delay={0.3}>
             <p className="max-w-[30em] text-note text-quiet text-pretty">
-              A language model on my own server reads my Gmail and picks the few emails that matter. I see
-              them in front of me, with a short summary and a recommended to-do.
+              A language model on my own server reads my Gmail and picks them. Each one comes with a short
+              summary and a recommended to-do.
             </p>
           </Reveal>
         </div>

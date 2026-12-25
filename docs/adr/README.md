@@ -40,3 +40,4 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0034 | [Small text effects, written by hand](0034-small-text-effects.md) | 2026-12-25 |
 | 0035 | [On a touch screen the opening plays by itself](0035-the-opening-on-touch-screens.md) | 2026-12-25 |
 | 0036 | [The demo is never empty](0036-the-demo-is-never-empty.md) | 2026-12-25 |
+| 0037 | [The logo comes from the word "see"](0037-the-logo.md) | 2026-12-25 |

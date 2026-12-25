@@ -27,7 +27,6 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
     return (
       <section ref={ref} className="pane items-center text-center">
         <h1 className="statement max-w-[13.5em] text-giant">Welcome to the world the way I see it.</h1>
-        <p className="max-w-[34em] text-note text-quiet text-pretty">{EXPLANATION}</p>
       </section>
     )
   }
@@ -62,14 +61,8 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
           </motion.div>
         </motion.div>
 
-        {/* What it is belongs to the glasses. What to do is apart from it, at the edge of the screen. */}
-        <motion.div style={hint} className="absolute inset-x-0 top-[calc(50%+var(--lens)+4vh)] px-[8vw] text-note">
-          <motion.p {...fadeIn(0.4)} className="text-pretty">
-            {EXPLANATION}
-          </motion.p>
-        </motion.div>
         <motion.div style={hint} className="absolute inset-x-0 bottom-[5vh] short:bottom-1.5">
-          <motion.div {...fadeIn(0.55)}>
+          <motion.div {...fadeIn(0.45)}>
             <button
               type="button"
               onClick={() => ref.current && putOn(ref.current)}
@@ -93,7 +86,6 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
 }
 
 const GREETING = "Welcome to the world"
-const EXPLANATION = "Glint shows me the emails that matter, on my smart glasses."
 
 /** A click on the hint scrolls through the opening. */
 function putOn(section: HTMLElement) {
@@ -103,18 +95,26 @@ function putOn(section: HTMLElement) {
 }
 
 /**
- * The word "see", where the two round letters become glasses. When the words have appeared, a
- * bridge draws itself between them, and then the glasses light up. It takes its own time, because
- * on a phone the opening ends too soon to notice it.
+ * The word "see" becomes the logo. When the words have appeared, the first "e" turns around like
+ * in a mirror, a bridge draws itself between the two, and then the glasses light up. It takes its
+ * own time, because on a phone the opening ends too soon to notice it.
  */
 function See({ progress }: { progress: MotionValue<number> }) {
   const [seen, setSeen] = useState(false)
   useMotionValueEvent(progress, "change", (p) => setSeen(p > 0.78))
 
-  const lens = cn("transition-[color,text-shadow] duration-500", seen && "lit delay-750")
+  const lens = cn("transition-[color,text-shadow] duration-500", seen && "lit delay-1000")
   return (
     <span className="relative inline-block">
-      s<span className={lens}>e</span>
+      s
+      <span
+        className={cn(
+          "inline-block origin-[53.5%_50%] transition-transform duration-600 ease-in-out", // the middle of the letter
+          seen && "delay-200 transform-[rotateY(180deg)]"
+        )}
+      >
+        <span className={lens}>e</span>
+      </span>
       <span className={cn("ml-[0.14em]", lens)}>e</span>
       {/* 100 units are 1em, measured on the letters of Commissioner. */}
       <svg
@@ -128,8 +128,8 @@ function See({ progress }: { progress: MotionValue<number> }) {
           strokeLinecap="round"
           strokeDasharray="1 2"
           className={cn(
-            "transition-[stroke-dashoffset,opacity] [transition-duration:500ms,1ms]",
-            seen ? "delay-250 [stroke-dashoffset:0]" : "opacity-0 [stroke-dashoffset:1]"
+            "transition-[stroke-dashoffset,opacity] [transition-duration:450ms,1ms]",
+            seen ? "delay-650 [stroke-dashoffset:0]" : "opacity-0 [stroke-dashoffset:1]"
           )}
         />
       </svg>
