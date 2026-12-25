@@ -76,13 +76,16 @@ export function Story() {
           </h2>
           <Reveal delay={0.15}>
             <p className="statement max-w-[13.5em] text-giant">
-              <NearMouse>React, TypeScript, Express, PostgreSQL and a local LLM.</NearMouse>
+              <NearMouse>TypeScript, Express, PostgreSQL and a local LLM.</NearMouse>
+            </p>
+            <p className="mt-5 max-w-[34em] text-note text-quiet text-pretty">
+              The app on my glasses uses the Even Realities SDK. This website and my daily page use React.
             </p>
           </Reveal>
-          <p className="mt-[3vh] text-[clamp(1.625rem,2.8vw,2.75rem)] font-light">
+          <p className="text-[clamp(1.625rem,2.8vw,2.75rem)] font-light">
             <a href={GITHUB_URL} className="drawn-line">See the code on GitHub</a>
           </p>
-          <p className="mt-[6vh] text-base text-quiet">
+          <p className="mt-[1vh] text-base text-quiet">
             Video: part of <a href={VIDEO_URL} className="drawn-line">Walk on an Autumn Night in Shanghai</a> by LOVE SHANGHAI,{" "}
             <a href="https://creativecommons.org/licenses/by/3.0/" className="drawn-line">
               CC BY 3.0
