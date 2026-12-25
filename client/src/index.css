@@ -207,12 +207,13 @@
   }
 }
 
-/* A link in the story. Its line is always there, and draws itself again under the mouse. */
+/* A link, or the words in a button with `group`. The line is always there, and draws itself again under the mouse. */
 @utility drawn-line {
   --thickness: max(1px, 0.045em);
   @apply pb-[0.1em] no-underline;
   background: linear-gradient(currentColor, currentColor) 0 100% / 100% var(--thickness) no-repeat;
-  &:is(:hover, :focus-visible) {
+  &:is(:hover, :focus-visible),
+  .group:is(:hover, :focus-visible) & {
     @apply motion-safe:animate-redraw;
   }
 }

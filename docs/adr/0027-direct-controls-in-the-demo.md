@@ -1,6 +1,6 @@
 # 0027. Direct controls and a guide in the demo
 
-- Status: Accepted
+- Status: Accepted, "Clear all" was removed by [ADR 0036](0036-the-demo-is-never-empty.md)
 - Date: 2026-12-24
 
 ## Context

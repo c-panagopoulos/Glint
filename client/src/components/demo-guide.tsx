@@ -104,19 +104,19 @@ export function GuidePanel({ index, onNext, onSkip, onRestart }: GuidePanelProps
       <p className="flex items-center gap-7 text-lg">
         {step ? (
           <>
-            <button type="button" onClick={onNext} className="text-button">
-              {step.button}
+            <button type="button" onClick={onNext} className="group min-h-11">
+              <span className="drawn-line">{step.button}</span>
             </button>
             {index < GUIDE.length - 1 && (
-              <button type="button" onClick={onSkip} className="text-button text-quiet">
+              <button type="button" onClick={onSkip} className="min-h-11 text-quiet transition-colors hover:text-voice">
                 Skip
               </button>
             )}
           </>
         ) : (
           // The second half of a double click on "Try it myself" must not start the guide again.
-          <button type="button" onClick={(event) => event.detail < 2 && onRestart()} className="text-button text-quiet">
-            Show the guide again
+          <button type="button" onClick={(event) => event.detail < 2 && onRestart()} className="group min-h-11 text-quiet transition-colors hover:text-voice">
+            <span className="drawn-line">Show the guide again</span>
           </button>
         )}
       </p>

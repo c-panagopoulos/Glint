@@ -270,7 +270,6 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
     return {
       tab,
       canGoBack: open || toClear !== null,
-      mailCount: idsOf("mail").length,
       canAdd: email !== undefined && page === 0 && email.classification.todo !== "" && !isAdded(email),
       hasPrevious: !toClear && (open ? page > 0 : pageStart() > 0),
       hasNext: !toClear && (open ? email !== undefined && page < pagesOf(email).length : pageStart() + rowsPerPage < count),

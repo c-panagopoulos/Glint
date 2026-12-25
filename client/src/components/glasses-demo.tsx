@@ -2,7 +2,7 @@ import { createApp, type GlassesApp } from "@gmail-reader/glasses/app"
 import type { Area, Screen } from "@gmail-reader/glasses/screen"
 import { getTextWidth } from "@gmail-reader/glasses/text"
 import { createDemoApi } from "@gmail-reader/shared/demo"
-import { useInView } from "motion/react"
+import { motion, useInView, useReducedMotion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 
 import { GUIDE, GuideFrame, GuidePanel } from "@/components/demo-guide"
@@ -20,6 +20,7 @@ export function GlassesDemo() {
   const root = useRef<HTMLDivElement>(null)
   // The guide starts when visitors arrive, so they see the first step begin.
   const arrived = useInView(root, { once: true, amount: 0.5 })
+  const reduced = useReducedMotion()
 
   useEffect(() => {
     const next = createApp({
@@ -74,7 +75,8 @@ export function GlassesDemo() {
         disabled={disabled || !enabled}
         onClick={onClick}
         className={cn(
-          "min-h-11 px-1 whitespace-nowrap sm:px-2 text-quiet underline-offset-[0.4em] transition-[opacity,color] duration-300 enabled:hover:text-voice enabled:hover:underline disabled:cursor-default disabled:opacity-35",
+          "min-h-11 px-1 whitespace-nowrap sm:px-2 text-quiet underline-offset-[0.4em] transition-[opacity,color] duration-300 enabled:hover:text-voice disabled:cursor-default disabled:opacity-35",
+          !current && "enabled:hover:underline", // the open tab has its own line
           isTarget(name) && "text-voice"
         )}
       >
@@ -82,7 +84,21 @@ export function GlassesDemo() {
       </button>
     )
   }
-  const tabClass = (open: boolean) => cn("border-b-2", open ? "border-voice" : "border-transparent")
+  const tab = (name: "mail" | "todo", label: string) => {
+    const open = view.tab === name
+    return (
+      <span className="relative">
+        {barButton(label, label, () => app.openTab(name), true, open)}
+        {open && (
+          <motion.span
+            layoutId="open-tab" // the same line in both tabs, so it moves from one to the other
+            transition={{ duration: reduced ? 0 : 0.3, ease: [0.2, 0.7, 0.2, 1] }}
+            className="absolute inset-x-0 bottom-0 h-0.5 bg-voice"
+          />
+        )}
+      </span>
+    )
+  }
 
   /** What a click on an area of the display does. */
   function actionOf({ name }: Area): (() => void) | undefined {
@@ -112,17 +128,12 @@ export function GlassesDemo() {
               barButton("Back", "← Back", app.doubleTap)
             ) : (
               <>
-                <span className={tabClass(view.tab === "mail")}>
-                  {barButton("Mail", "Mail", () => app.openTab("mail"), true, view.tab === "mail")}
-                </span>
-                <span className={tabClass(view.tab === "todo")}>
-                  {barButton("To do", "To do", () => app.openTab("todo"), true, view.tab === "todo")}
-                </span>
+                {tab("mail", "Mail")}
+                {tab("todo", "To do")}
               </>
             )}
           </div>
           <div className="flex gap-1.5 sm:gap-4">
-            {!view.canGoBack && view.tab === "mail" && view.mailCount > 0 && barButton("Clear all", "Clear all", app.askToClear)}
             {(view.hasPrevious || view.hasNext) && (
               <>
                 {barButton("Up", "Up", () => app.turnPage(-1), view.hasPrevious)}
@@ -140,7 +151,7 @@ export function GlassesDemo() {
           aria-label="Display of the glasses"
           className="relative bg-[#03180d]/60 shadow-[0_0_60px_30px_rgb(3_24_13/0.6)] select-none"
         >
-          <GlassesScreen screen={screen} spotlight={step?.target} view={`${view.tab}-${view.canGoBack}`} />
+          <GlassesScreen screen={screen} spotlight={step?.target} tab={view.tab} open={view.canGoBack} />
           <p aria-live="polite" className="sr-only">
             {words}
           </p>
