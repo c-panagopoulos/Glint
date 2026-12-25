@@ -43,7 +43,7 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
             <p className="statement text-giant">
               {GREETING.split(" ").map((word, index) => (
                 <Fragment key={word}>
-                  <motion.span {...fadeIn(0.25 + index * 0.13)} className="inline-block">
+                  <motion.span {...fadeIn(0.1 + index * 0.08)} className="inline-block">
                     {word}
                   </motion.span>{" "}
                 </Fragment>
@@ -60,12 +60,12 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
 
         {/* What it is belongs to the glasses. What to do is apart from it, at the edge of the screen. */}
         <motion.div style={hint} className="absolute inset-x-0 top-[calc(50%+var(--lens)+4vh)] px-[8vw] text-note">
-          <motion.p {...fadeIn(1.1)} className="text-pretty">
+          <motion.p {...fadeIn(0.4)} className="text-pretty">
             {EXPLANATION}
           </motion.p>
         </motion.div>
         <motion.div style={hint} className="absolute inset-x-0 bottom-[5vh] short:bottom-1.5">
-          <motion.div {...fadeIn(1.6)}>
+          <motion.div {...fadeIn(0.55)}>
             <button
               type="button"
               onClick={() => ref.current && putOn(ref.current)}
@@ -112,6 +112,6 @@ function fadeIn(delay: number) {
   return {
     initial: { opacity: 0, filter: "blur(8px)" },
     animate: { opacity: 1, filter: "blur(0px)" },
-    transition: { duration: 0.9, delay },
+    transition: { duration: 0.7, delay },
   }
 }

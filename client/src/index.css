@@ -151,7 +151,7 @@
 /* Light passes over the arrows four times, and again while the mouse is on the hint. */
 @utility chevron {
   @apply opacity-40 motion-safe:animate-chevron;
-  animation-delay: calc(2.4s + var(--wait, 0s));
+  animation-delay: calc(1.3s + var(--wait, 0s));
   animation-iteration-count: 4;
   .group:is(:hover, :focus-visible) & {
     animation-delay: var(--wait, 0s);
