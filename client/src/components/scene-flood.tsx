@@ -68,29 +68,54 @@ function MovingFlood() {
   )
 }
 
-/** A small screen is full with fewer emails, and a phone draws them faster. */
-const FLOOD = window.innerWidth < 640 ? NOISE.filter((_, index) => index % 5 < 3) : NOISE
+/** An email with its text size in pixels, and how much it grows while it comes closer. */
+interface FloodEmail extends NoiseEmail {
+  size: number
+  growth: number
+}
+
+const FLOOD: FloodEmail[] =
+  window.innerWidth < 640 && window.innerHeight > window.innerWidth
+    ? onPhone(NOISE.filter((_, index) => index % 5 < 3)) // fewer: the screen is full, and draws faster
+    : NOISE.map((email) => ({ ...email, size: 15 + email.near ** 2 * 34, growth: email.near * 0.34 }))
+
+/** One email on each line, small enough to fit between the edges of the screen. */
+function onPhone(emails: NoiseEmail[]): FloodEmail[] {
+  return emails.map((email, index) => {
+    const growth = email.near * 0.2
+    const widthPerPixel = email.subject.length * 0.54 * (1 + growth) // a letter is about half as wide as high
+    const size = Math.min(12 + email.near ** 2 * 10, (window.innerWidth * 0.92) / widthPerPixel)
+    const free = 96 - (size * widthPerPixel * 100) / window.innerWidth
+    return {
+      ...email,
+      size,
+      growth,
+      left: 2 + free * ((email.left + 5) / 83), // `left` goes from -5 to 78
+      top: 11 + (index * 85) / emails.length,
+    }
+  })
+}
 
 /** While text is on top of the flood, the flood is almost dark. */
 const DIM = 0.92
 
-function Noise({ email, progress }: { email: NoiseEmail; progress: MotionValue<number> }) {
-  const { subject, near, left, top, from } = email
+function Noise({ email, progress }: { email: FloodEmail; progress: MotionValue<number> }) {
+  const { subject, near, left, top, from, size, growth } = email
   const opacity = useTransform(progress, (p) => {
     const quiet = 1 - DIM * ramp(p, 0.37, 0.42)
     const gone = 1 - ramp(p, 0.64, 0.73)
     return ramp(p, from, from + 0.05) * (0.42 + 0.5 * near) * quiet * gone
   })
   // Always below 1: the browser draws the text once at its full size, and then only moves it.
-  const largest = 1 + near * 0.34
+  const largest = 1 + growth
   const scale = useTransform(progress, (p) => {
     const arrived = 0.72 + 0.28 * ease(ramp(p, from, from + 0.05))
-    return (arrived + near * 0.34 * p) / largest
+    return (arrived + growth * p) / largest
   })
 
   return (
     <motion.span
-      style={{ opacity, scale, left: `${left}%`, top: `${top}%`, fontSize: (15 + near * near * 34) * largest }}
+      style={{ opacity, scale, left: `${left}%`, top: `${top}%`, fontSize: size * largest }}
       className="absolute origin-left whitespace-nowrap text-quiet text-shadow-none will-change-[transform,opacity]"
     >
       {subject}
