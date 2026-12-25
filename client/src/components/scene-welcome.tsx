@@ -66,7 +66,7 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
             <button
               type="button"
               onClick={() => ref.current && putOn(ref.current)}
-              className="hint group"
+              className="hint group text-note"
             >
               <Chevrons />
               Scroll to put on my glasses
@@ -140,7 +140,7 @@ function See({ progress }: { progress: MotionValue<number> }) {
 /** Two arrows down. Light passes from the upper to the lower one. */
 function Chevrons() {
   return (
-    <svg viewBox="0 0 14 16" aria-hidden="true" className="h-4 w-3.5 fill-none stroke-current stroke-[1.5]">
+    <svg viewBox="0 0 14 16" aria-hidden="true" className="h-[1.1em] w-[0.95em] fill-none stroke-current stroke-[1.5]">
       <path d="M2 2l5 5 5-5" className="chevron" />
       <path d="M2 9l5 5 5-5" className="chevron [--wait:0.22s]" />
     </svg>

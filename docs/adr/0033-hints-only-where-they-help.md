@@ -10,7 +10,7 @@ On the first screen, what the app is and how to continue were two lines next to 
 ## Decision
 
 - The sentence about the app is directly below the glasses. "Scroll to put on my glasses" is at the bottom of the screen.
-- Both hints are grey text without a box. The first has two arrows on each side, and light passes over them four times. A click on it scrolls through the opening, and any input of the visitor stops that.
+- Both hints are text without a box. "Scroll to put on my glasses" is larger and white, and "Skip to the demo" is small and grey, because the story is what visitors should choose first. The first has two arrows on each side, and light passes over them four times. A click on it scrolls through the opening, and any input of the visitor stops that.
 - Under the mouse, a thin frame draws itself around "Skip to the demo". A click fades the page out and in again just above the demo, and only the last part scrolls. Scrolling all the way played every scene between.
 - "Skip to the demo" is only on the first screen and disappears when the glasses are on. This changes a part of ADR 0029.
 - The button that pauses the video is removed, because it took attention on every screen. This changes a part of ADR 0032.

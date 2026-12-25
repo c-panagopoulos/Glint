@@ -153,7 +153,7 @@
 
 /* A quiet line that says what to do. */
 @utility hint {
-  @apply inline-flex min-h-11 items-center justify-center gap-3.5 text-base text-quiet no-underline transition-colors duration-300 hover:text-voice short:min-h-9;
+  @apply inline-flex min-h-11 items-center justify-center gap-3.5 no-underline transition-colors duration-300 short:min-h-9;
 }
 
 /* Light passes over the arrows four times, and again while the mouse is on the hint. */

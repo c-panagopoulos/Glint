@@ -45,8 +45,9 @@ export function Story() {
           onClick={still ? undefined : skipToDemo}
           style={still ? undefined : skip}
           className={cn(
-            "hint hint-frame top-(--bar-top) right-[6vw]",
-            still ? "absolute" : "fixed"
+            "hint hint-frame text-sm hover:text-voice focus-visible:text-voice top-(--bar-top) right-[6vw]",
+            // Fainter than other details, but only here, where the background is dark enough for it.
+            still ? "absolute text-quiet" : "fixed text-quiet/65"
           )}
         >
           Skip to the demo
