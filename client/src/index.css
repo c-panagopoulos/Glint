@@ -143,7 +143,7 @@
     0 0 1.4em rgb(2 10 6 / 0.9);
 }
 
-/* Light falls on the lenses in the word "see". */
+/* Light falls on the lenses in the word "see", and on the name of the app after it. */
 @utility lit {
   @apply text-focus;
   text-shadow:

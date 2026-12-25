@@ -12,7 +12,7 @@ export function SceneWhat() {
       <div className="grid items-center gap-x-[5vw] gap-y-10 lg:grid-cols-2">
         <div className="grid gap-6">
           <h2 className="statement text-large">
-            <RisingText>Glint shows me the emails that matter, on my smart glasses.</RisingText>
+            <RisingText shining="Glint">Glint shows me the emails that matter, on my smart glasses.</RisingText>
           </h2>
           <Reveal delay={0.3}>
             <p className="max-w-[30em] text-note text-quiet text-pretty">

@@ -7,12 +7,24 @@ interface RisingTextProps {
   children: string
   /** In seconds, to let one text come after another. */
   delay?: number
+  /** A word that shines, like the glasses in the opening. */
+  shining?: string
 }
 
 /** Each word rises from behind a line, one after the other. Goes inside a heading or paragraph. */
-export function RisingText({ children, delay = 0 }: RisingTextProps) {
+export function RisingText({ children, delay = 0, shining }: RisingTextProps) {
   const [done, setDone] = useState(false)
-  if (useReducedMotion()) return children
+  const styleOf = (word: string) => word === shining && "lit font-medium"
+
+  if (useReducedMotion()) {
+    if (!shining) return children
+    return children.split(" ").map((word, index) => (
+      <Fragment key={index}>
+        {index > 0 && " "}
+        <span className={cn(styleOf(word))}>{word}</span>
+      </Fragment>
+    ))
+  }
 
   return (
     <motion.span
@@ -32,7 +44,7 @@ export function RisingText({ children, delay = 0 }: RisingTextProps) {
             <motion.span
               variants={{ below: { y: "135%" }, shown: { y: 0 } }}
               transition={{ duration: 0.85, ease: [0.2, 0.7, 0.2, 1] }}
-              className="inline-block"
+              className={cn("inline-block", styleOf(word))}
             >
               {word}
             </motion.span>
