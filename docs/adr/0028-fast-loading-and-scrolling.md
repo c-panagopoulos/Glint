@@ -13,6 +13,8 @@ On a phone the story loaded slowly, and the scene with many emails lost almost h
 - Files in `/assets` have a hash in their name, so browsers keep them for a year.
 - The story, the daily page and the demo are separate files, and each loads when it is needed.
 - While scrolling, large scenes animate only `transform` and `opacity`. Blur is only for short texts, and never on touch screens.
+- The background is as high as the large screen of a phone (`lvh`). Before, it changed its size when the browser hid its bar, so the lenses were drawn again and moved away from the title during the first scroll.
+- The scroll goes through a spring on phones too, as on a computer.
 - The glasses of the opening are a dark canvas with holes in front of the video, and not a CSS mask on the video.
 - A small screen shows fewer emails in the flood.
 

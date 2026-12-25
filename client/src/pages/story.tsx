@@ -14,7 +14,7 @@ import { World } from "@/components/world"
 import { useStill } from "@/hooks/use-still"
 import { cn } from "@/lib/cn"
 import { skipTo } from "@/lib/glide"
-import { ramp, useFade, useSceneProgress } from "@/lib/timeline"
+import { ramp, useFade, useOpening } from "@/lib/timeline"
 
 // The app of the glasses is large and not on the first screens, so the page does not wait for it.
 const GlassesDemo = lazy(() => import("@/components/glasses-demo").then((m) => ({ default: m.GlassesDemo })))
@@ -25,7 +25,7 @@ const VIDEO_URL =
 
 export function Story() {
   const welcome = useRef<HTMLElement>(null)
-  const opening = useSceneProgress(welcome)
+  const opening = useOpening(welcome)
   const { scrollYProgress: page } = useScroll()
   const still = useStill()
   // Only an offer at the start. Later the visitor is in the story, or already past the demo.

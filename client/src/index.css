@@ -75,6 +75,21 @@
       display: none;
     }
   }
+  /* Set by useOpening, only on touch screens and only until the opening has played. */
+  html[data-opening] {
+    scroll-snap-type: y mandatory;
+    #opening-end {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+  }
+  /* The snap only works when the finger leaves the screen, so a second swipe has to wait. */
+  html[data-opening="playing"] {
+    touch-action: none;
+  }
+  html[data-opening="ready"] #opening-start {
+    scroll-snap-align: start;
+  }
   body {
     @apply bg-night font-sans font-normal text-voice antialiased;
     /* A dark halo separates text from the video. */
@@ -94,7 +109,9 @@
 
 /* Radius of one lens at the start of the story. */
 :root {
-  --lens: min(23vh, 18.4vw);
+  /* Ends at the bottom of the large screen (lvh), with its middle in the middle of the small one (svh). */
+  --cover: calc(200lvh - 100svh);
+  --lens: min(var(--cover) * 0.23, 18.4vw);
   --bar-top: max(14px, 2.6vh, env(safe-area-inset-top));
   --pane-top: 6rem;
   --pane-bottom: 4.5rem;

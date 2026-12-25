@@ -32,7 +32,7 @@ export function lensMask(progress: number) {
   if (merged(progress) >= 1) return "none"
 
   const { scale, offset, growth } = shapeAt(progress)
-  const radius = `calc(var(--lens) * ${scale} + ${growth * 100}vmax)`
+  const radius = `calc(var(--lens) * ${scale} + max(100vw, var(--cover)) * ${growth})`
   const hole = (side: "+" | "-") =>
     `radial-gradient(circle at calc(50% ${side} var(--lens) * ${offset}) 50%, #000 calc(${radius} - 1px), transparent ${radius})`
 

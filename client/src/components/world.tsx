@@ -19,10 +19,11 @@ interface WorldProps {
  * public/scene.mp4 and public/scene.webp (one frame of it).
  * The current footage needs the credit at the end of the story (CC BY 3.0).
  * The dark layer keeps the text readable, whatever the video shows.
+ * The height is lvh, so nothing is drawn again when a phone hides the bar of the browser.
  */
 export function World({ opening, calm = false }: WorldProps) {
   return (
-    <div aria-hidden="true" className="fixed inset-0 -z-10 bg-night">
+    <div aria-hidden="true" className="fixed inset-x-0 top-0 -z-10 h-lvh bg-night">
       {opening ? (
         <ThroughGlasses progress={opening} />
       ) : (

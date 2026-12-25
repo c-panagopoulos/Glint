@@ -38,3 +38,4 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0032 | [The site works with a keyboard, a screen reader and a large zoom](0032-accessibility.md) | 2026-12-25 |
 | 0033 | [Hints only where they help](0033-hints-only-where-they-help.md) | 2026-12-25 |
 | 0034 | [Small text effects, written by hand](0034-small-text-effects.md) | 2026-12-25 |
+| 0035 | [On a touch screen the opening plays by itself](0035-the-opening-on-touch-screens.md) | 2026-12-25 |

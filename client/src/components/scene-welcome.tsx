@@ -4,7 +4,7 @@ import { Fragment, type RefObject } from "react"
 import { useStill } from "@/hooks/use-still"
 import { glideTo } from "@/lib/glide"
 import { lensMask } from "@/lib/lenses"
-import { ease, ramp, useFocus } from "@/lib/timeline"
+import { ease, isTouch, ramp, useFocus } from "@/lib/timeline"
 
 interface SceneWelcomeProps {
   /** The page measures this section, because the lens itself is in World. */
@@ -32,7 +32,10 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
   }
 
   return (
-    <section ref={ref} className="relative h-[280vh]">
+    <section ref={ref} className="relative h-[280vh] pointer-coarse:h-[200vh]">
+      {/* The two places where a swipe may stop while the opening plays on a touch screen. */}
+      <div id="opening-start" className="absolute inset-x-0 top-0 h-svh" />
+      <div id="opening-end" className="absolute inset-x-0 bottom-0 h-svh" />
       <h1 className="sr-only">Welcome to the world the way I see it.</h1>
       <div className="sticky top-0 h-svh overflow-hidden text-center">
         <motion.div aria-hidden="true" style={before} className="absolute inset-0">
@@ -90,7 +93,9 @@ const EXPLANATION = "Glint shows me the emails that matter, on my smart glasses.
 
 /** A click on the hint scrolls through the opening. */
 function putOn(section: HTMLElement) {
-  glideTo(section.offsetTop + section.offsetHeight - window.innerHeight, 3.5)
+  const end = section.offsetTop + section.offsetHeight - window.innerHeight
+  if (isTouch) window.scrollTo({ top: end, behavior: "smooth" }) // the opening plays by itself
+  else glideTo(end, 3.5)
 }
 
 /** Two arrows down. Light passes from the upper to the lower one. */

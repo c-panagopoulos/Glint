@@ -5,6 +5,7 @@ import { cutLenses } from "@/lib/lenses"
 
 /**
  * Everything around the lenses: a dark canvas with holes, in front of the video.
+ * Its middle is the middle of the text, also when a phone hides the bar of the browser.
  * A CSS mask on the video looks the same, but the browser has to blend the whole screen in every frame.
  */
 export function LensCover({ progress }: { progress: MotionValue<number> }) {
@@ -28,5 +29,5 @@ export function LensCover({ progress }: { progress: MotionValue<number> }) {
     return () => observer.disconnect()
   }, [progress])
 
-  return <canvas ref={ref} className="absolute inset-0 size-full" />
+  return <canvas ref={ref} className="absolute inset-x-0 bottom-0 h-(--cover) w-full" />
 }
