@@ -1,6 +1,7 @@
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react"
 import { useEffect, useRef, type PointerEvent } from "react"
 
+import { useStill } from "@/hooks/use-still"
 import { ramp, useFade } from "@/lib/timeline"
 
 const HEIGHT = 320
@@ -24,7 +25,8 @@ interface ProgressLineProps {
 export function ProgressLine({ progress, opening }: ProgressLineProps) {
   const ref = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
-  const appear = useFade(opening, (p) => (reduced ? 1 : ramp(p, 0.66, 0.8)))
+  const still = useStill()
+  const appear = useFade(opening, (p) => (still ? 1 : ramp(p, 0.66, 0.8)))
 
   const near = useMotionValue(0) // 0: the mouse is far away, 1: it is on the line
   const mouseY = useMotionValue(HEIGHT / 2)

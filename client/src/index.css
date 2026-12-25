@@ -10,8 +10,8 @@
   --color-voice: #f3f5f2;
   --color-quiet: #bfc8c2;
   --color-lens: #7dffa8;
-  /* A soft wave that says "click here". */
-  --animate-beckon: beckon 1.8s ease-out infinite;
+  /* A soft wave that says "click here". It stops, because endless movement distracts. */
+  --animate-beckon: beckon 1.6s ease-out 3;
   @keyframes beckon {
     from {
       box-shadow: 0 0 0 0 rgb(239 255 244 / 0.55);
@@ -63,11 +63,24 @@
 /* Radius of one lens at the start of the story. */
 :root {
   --lens: min(23vh, 18.4vw);
+  --pane-top: 6rem;
+  --pane-bottom: 4.5rem;
+}
+
+/* A phone on its side: smaller text, so that every scene fits below "Skip to the demo". */
+@media (height < 30em) {
+  :root {
+    --pane-top: 3.75rem;
+    --pane-bottom: 1.5rem;
+    --text-giant: clamp(2rem, 13vh, 3.5rem);
+    --text-large: clamp(1.625rem, 9.5vh, 2.5rem);
+    --text-note: 1rem;
+  }
 }
 
 /* My own words, large. */
 @utility statement {
-  @apply font-light text-balance;
+  @apply font-light text-balance wrap-anywhere;
 }
 
 /* Words on the display of the glasses: green, and they glow. */
@@ -80,7 +93,7 @@
 
 /* One full screen with one idea in it. */
 @utility pane {
-  @apply flex min-h-svh flex-col justify-center gap-7 px-[8vw] pt-24 pb-18;
+  @apply flex min-h-svh flex-col justify-center gap-7 px-[8vw] pt-(--pane-top) pb-(--pane-bottom);
 }
 
 /* A text button that looks like a link: no box, no gradient. */

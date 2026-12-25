@@ -1,7 +1,8 @@
-import { motion, useReducedMotion, useTransform, type MotionValue } from "motion/react"
+import { motion, useTransform, type MotionValue } from "motion/react"
 import { useRef } from "react"
 
 import { NOISE, type NoiseEmail } from "@/data/noise"
+import { useStill } from "@/hooks/use-still"
 import { ease, ramp, useFocus, useSceneProgress } from "@/lib/timeline"
 
 const REMAINING = [
@@ -12,7 +13,7 @@ const REMAINING = [
 
 /** The problem and the solution: one long scene, so the two emails never leave the screen. */
 export function SceneFlood() {
-  return useReducedMotion() ? <StillFlood /> : <MovingFlood />
+  return useStill() ? <StillFlood /> : <MovingFlood />
 }
 
 function MovingFlood() {
@@ -25,26 +26,39 @@ function MovingFlood() {
 
   return (
     <section ref={ref} className="relative h-[380vh]">
-      <div className="sticky top-0 h-svh overflow-hidden">
-        <div aria-hidden="true" className="absolute inset-0 mask-t-from-[calc(100%-130px)] mask-t-to-[calc(100%-64px)]">
+      {/* The words below are hidden until the scroll reaches them, so screen readers get this. */}
+      <div className="sr-only">
+        <h2>Dozens of emails, every day.</h2>
+        <p>One said that an API key expires in 3 days. Did you see it?</p>
+        <p>The noise fades. Two emails remain:</p>
+        <ul>
+          {REMAINING.map(({ subject, sender }) => (
+            <li key={subject}>
+              {sender}: {subject}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div aria-hidden="true" className="sticky top-0 h-svh overflow-hidden">
+        <div className="absolute inset-0 mask-t-from-[calc(100%-130px)] mask-t-to-[calc(100%-64px)]">
           {FLOOD.map((email) => (
             <Noise key={email.subject} email={email} progress={progress} />
           ))}
         </div>
 
         <motion.div style={dozens} className="pane absolute inset-0">
-          <h2 className="statement max-w-[13.5em] text-giant">Dozens of emails, every day.</h2>
+          <p className="statement max-w-[13.5em] text-giant">Dozens of emails, every day.</p>
         </motion.div>
 
         <motion.div style={lost} className="pane absolute inset-0">
-          <h2 className="statement max-w-[12em] text-giant">One said that an API key expires in 3 days.</h2>
+          <p className="statement max-w-[12em] text-giant">One said that an API key expires in 3 days.</p>
           <p className="statement text-large text-quiet">Did you see it?</p>
         </motion.div>
 
         <div className="pane pointer-events-none absolute inset-0 gap-[5.5vh]">
-          <motion.h2 style={remain} className="text-note text-quiet">
+          <motion.p style={remain} className="text-note text-quiet">
             The noise fades. Two emails remain.
-          </motion.h2>
+          </motion.p>
           {REMAINING.map((email) => (
             <Remaining key={email.subject} {...email} progress={progress} senderStyle={remain} />
           ))}

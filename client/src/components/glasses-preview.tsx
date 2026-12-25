@@ -7,7 +7,11 @@ import { GlassesScreen } from "@/components/glasses-screen"
 /** A still picture of the app. */
 export function GlassesPreview() {
   const [screen] = useState(createPreview)
-  return <GlassesScreen screen={screen} />
+  return (
+    <div className="bg-[#03180d]/60 shadow-[0_0_60px_30px_rgb(3_24_13/0.6)]">
+      <GlassesScreen screen={screen} />
+    </div>
+  )
 }
 
 /** The first screen of the app, with invented emails. */

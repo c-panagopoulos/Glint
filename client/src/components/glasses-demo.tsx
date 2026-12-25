@@ -44,18 +44,33 @@ export function GlassesDemo() {
     setStepIndex(stepIndex + 1)
   }
 
+  /** The pressed button may disappear or stop working. The keyboard then continues at the display. */
+  function keepFocus() {
+    requestAnimationFrame(() => {
+      const focused = document.activeElement
+      if (!focused || focused === document.body || focused.matches(":disabled")) {
+        display.current?.focus({ preventScroll: true })
+      }
+    })
+  }
+
   // During the guide only its target works, and it leads to the next step.
   const control = (name: string, action: () => void) => ({
     disabled: guiding && !(isTarget(name) && step?.action),
-    onClick: guiding ? goOn : action,
+    onClick: () => {
+      if (guiding) goOn()
+      else action()
+      keepFocus()
+    },
   })
 
-  const barButton = (name: string, label: string, action: () => void, enabled = true) => {
+  const barButton = (name: string, label: string, action: () => void, enabled = true, current?: boolean) => {
     const { disabled, onClick } = control(name, action)
     return (
       <button
         type="button"
         data-target={name}
+        aria-current={current}
         disabled={disabled || !enabled}
         onClick={onClick}
         className={cn(
@@ -78,11 +93,12 @@ export function GlassesDemo() {
     if (name === "second") return () => app.choose(true)
   }
 
+  // Without the times: they change every minute, and all of it would be announced again.
   const words = screen
     .filter(({ name }) => name !== "header")
-    .map(({ content }) => content.trim())
+    .map(({ content }) => spoken(content.replace(/ +(just now|\S+ \S+ ago)$/gm, "")))
     .filter(Boolean)
-    .join(". ")
+    .join(" ")
 
   return (
     <div ref={root} className="flex w-full flex-col gap-7 lg:flex-row lg:items-center lg:gap-12">
@@ -90,17 +106,17 @@ export function GlassesDemo() {
         ref={controls}
         className="relative mx-auto w-full max-w-[min(960px,calc((100svh-25rem)*1.94))] min-w-[min(100%,480px)] lg:mx-0"
       >
-        <nav aria-label="App" className="mb-5 flex items-center justify-between gap-2 text-base sm:text-lg">
+        <nav aria-label="App" className="mb-5 flex flex-wrap items-center justify-between gap-x-2 text-base sm:text-lg">
           <div className="flex gap-1.5 sm:gap-5">
             {view.canGoBack ? (
               barButton("Back", "← Back", app.doubleTap)
             ) : (
               <>
-                <span aria-current={view.tab === "mail" || undefined} className={tabClass(view.tab === "mail")}>
-                  {barButton("Mail", "Mail", () => app.openTab("mail"))}
+                <span className={tabClass(view.tab === "mail")}>
+                  {barButton("Mail", "Mail", () => app.openTab("mail"), true, view.tab === "mail")}
                 </span>
-                <span aria-current={view.tab === "todo" || undefined} className={tabClass(view.tab === "todo")}>
-                  {barButton("To do", "To do", () => app.openTab("todo"))}
+                <span className={tabClass(view.tab === "todo")}>
+                  {barButton("To do", "To do", () => app.openTab("todo"), true, view.tab === "todo")}
                 </span>
               </>
             )}
@@ -122,7 +138,7 @@ export function GlassesDemo() {
           role="group"
           tabIndex={-1}
           aria-label="Display of the glasses"
-          className="relative bg-[#03180d]/60 shadow-[0_0_60px_30px_rgb(3_24_13/0.6)] outline-none select-none"
+          className="relative bg-[#03180d]/60 shadow-[0_0_60px_30px_rgb(3_24_13/0.6)] select-none"
         >
           <GlassesScreen screen={screen} spotlight={step?.target} view={`${view.tab}-${view.canGoBack}`} />
           <p aria-live="polite" className="sr-only">
@@ -139,12 +155,9 @@ export function GlassesDemo() {
                 key={area.name}
                 type="button"
                 data-target={area.name}
-                aria-label={area.content.replace(/\s+/g, " ").trim()}
+                aria-label={spoken(area.content)}
                 disabled={disabled}
-                onClick={() => {
-                  onClick()
-                  display.current?.focus({ preventScroll: true }) // this button may disappear
-                }}
+                onClick={onClick}
                 style={place}
                 className="absolute rounded-lg transition-colors enabled:hover:bg-lens/10 enabled:active:bg-lens/20 disabled:cursor-default"
               />
@@ -157,15 +170,27 @@ export function GlassesDemo() {
 
       <GuidePanel
         index={stepIndex}
-        onNext={goOn}
-        onSkip={() => setStepIndex(GUIDE.length)}
+        onNext={() => {
+          goOn()
+          keepFocus()
+        }}
+        onSkip={() => {
+          setStepIndex(GUIDE.length)
+          keepFocus()
+        }}
         onRestart={() => {
           setRun(run + 1)
           setStepIndex(0)
+          keepFocus()
         }}
       />
     </div>
   )
+}
+
+/** The text of an area without the marks and spaces that are only for the eyes. */
+function spoken(content: string) {
+  return content.replace(/^\s*> /, "").replace(/\s+/g, " ").trim()
 }
 
 /** The place of an area over the drawing, with a little space around its text. */

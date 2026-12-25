@@ -27,7 +27,8 @@ export function useFade(progress: MotionValue<number>, opacity: (progress: numbe
   return { opacity: shown, visibility }
 }
 
-const TRAVEL = 44 // pixels that text moves while it appears or disappears
+/** Pixels that text moves while it appears or disappears. Less on a low screen, where it has no space. */
+const travel = () => Math.min(44, window.innerHeight * 0.06)
 
 /**
  * Style for text that rises into focus, and later leaves upwards.
@@ -40,7 +41,7 @@ export function useFocus(
   const { opacity: shown, visibility } = useFade(progress, opacity)
   const y = useTransform(progress, (p) => {
     const leaving = opacity(p + 0.002) < opacity(p)
-    return (1 - ease(opacity(p))) * (leaving ? -TRAVEL : TRAVEL)
+    return (1 - ease(opacity(p))) * (leaving ? -travel() : travel())
   })
   const filter = useTransform(shown, (value) => (value < 1 ? `blur(${((1 - value) * 9).toFixed(1)}px)` : "none"))
 

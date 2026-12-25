@@ -1,6 +1,7 @@
-import { motion, useReducedMotion, type MotionValue } from "motion/react"
+import { motion, type MotionValue } from "motion/react"
 import { useRef } from "react"
 
+import { useStill } from "@/hooks/use-still"
 import { cn } from "@/lib/cn"
 import { ramp, useFocus, useSceneProgress } from "@/lib/timeline"
 
@@ -13,7 +14,7 @@ const PROMISE = "No outside AI company reads the emails."
 const SAFETY = "The app can read my Gmail but never change it, and I tested the model against emails that try to trick it."
 
 export function SceneHow() {
-  return useReducedMotion() ? <StillHow /> : <MovingHow />
+  return useStill() ? <StillHow /> : <MovingHow />
 }
 
 function MovingHow() {
@@ -24,9 +25,22 @@ function MovingHow() {
 
   return (
     <section ref={ref} className="relative h-[260vh]">
-      <div className="sticky top-0 h-svh overflow-hidden">
+      {/* The words below are hidden until the scroll reaches them, so screen readers get this. */}
+      <div className="sr-only">
+        <h2>How it works</h2>
+        <ul>
+          {STEPS.map(({ name, does }) => (
+            <li key={name}>
+              {name} {does}
+            </li>
+          ))}
+        </ul>
+        <p>
+          {PROMISE} {SAFETY}
+        </p>
+      </div>
+      <div aria-hidden="true" className="sticky top-0 h-svh overflow-hidden">
         <motion.div style={steps} className="pane absolute inset-0 gap-[5.5vh]">
-          <h2 className="sr-only">How it works</h2>
           {STEPS.map((step) => (
             <MovingStep key={step.name} {...step} progress={progress} />
           ))}

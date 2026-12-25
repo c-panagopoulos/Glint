@@ -171,7 +171,7 @@ export function GuideFrame({ container, step, layout }: GuideFrameProps) {
           transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 170, damping: 24, opacity: { duration: 0.4 } }}
           className="pointer-events-none absolute top-0 left-0 rounded-lg border-2 border-focus"
         >
-          {step.action && <span className="absolute -inset-0.5 rounded-lg motion-safe:animate-beckon" />}
+          {step.action && <span key={target} className="absolute -inset-0.5 rounded-lg motion-safe:animate-beckon" />}
         </motion.div>
       )}
     </AnimatePresence>

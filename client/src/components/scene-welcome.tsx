@@ -1,6 +1,7 @@
-import { motion, useReducedMotion, useTransform, type MotionValue } from "motion/react"
+import { motion, useTransform, type MotionValue } from "motion/react"
 import { Fragment, type RefObject } from "react"
 
+import { useStill } from "@/hooks/use-still"
 import { lensMask } from "@/lib/lenses"
 import { ease, ramp, useFocus } from "@/lib/timeline"
 
@@ -12,7 +13,7 @@ interface SceneWelcomeProps {
 
 /** The world through round glasses. Scrolling puts them on, and white text turns green. */
 export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
-  const reduced = useReducedMotion()
+  const still = useStill()
   const hint = useFocus(progress, (p) => 1 - ramp(p, 0.02, 0.1))
   // Without the blur: this layer is as large as the screen, and blurring it drops frames.
   const { filter: _, ...before } = useFocus(progress, (p) => 1 - ramp(p, 0.54, 0.64))
@@ -20,7 +21,7 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
   const green = useTransform(progress, (p) => ease(ramp(p, 0.03, 0.13)))
   const mask = useTransform(progress, lensMask)
 
-  if (reduced) {
+  if (still) {
     return (
       <section ref={ref} className="pane items-center text-center">
         <h1 className="statement max-w-[13.5em] text-giant">Welcome to the world the way I see it.</h1>

@@ -1,6 +1,7 @@
-import { useReducedMotion, useScroll } from "motion/react"
-import { lazy, Suspense, useRef } from "react"
+import { useScroll } from "motion/react"
+import { lazy, Suspense, useRef, useState } from "react"
 
+import { PauseButton } from "@/components/pause-button"
 import { ProgressLine } from "@/components/progress-line"
 import { Reveal } from "@/components/reveal"
 import { SceneFlood } from "@/components/scene-flood"
@@ -9,6 +10,7 @@ import { SceneWhat } from "@/components/scene-what"
 import { SceneWelcome } from "@/components/scene-welcome"
 import { SceneWhy } from "@/components/scene-why"
 import { World } from "@/components/world"
+import { useStill } from "@/hooks/use-still"
 import { useSceneProgress } from "@/lib/timeline"
 
 // The app of the glasses is large and not on the first screens, so the page does not wait for it.
@@ -22,17 +24,18 @@ export function Story() {
   const welcome = useRef<HTMLElement>(null)
   const opening = useSceneProgress(welcome)
   const { scrollYProgress: page } = useScroll()
-  const reduced = useReducedMotion()
+  const still = useStill()
+  const [paused, setPaused] = useState(false)
 
   return (
     <>
-      <World opening={reduced ? undefined : opening} />
-      <a
-        href="#demo"
-        className="fixed top-[max(14px,2.6vh,env(safe-area-inset-top))] right-[6vw] z-10 flex min-h-11 items-center text-lg text-quiet hover:text-voice"
-      >
-        Skip to the demo
-      </a>
+      <World opening={still ? undefined : opening} paused={paused} />
+      <header className="fixed top-[max(14px,2.6vh,env(safe-area-inset-top))] right-[6vw] z-10 flex items-center gap-2 text-lg">
+        <PauseButton paused={paused} onToggle={() => setPaused(!paused)} />
+        <a href="#demo" className="flex min-h-11 items-center text-quiet hover:text-voice">
+          Skip to the demo
+        </a>
+      </header>
       <ProgressLine progress={page} opening={opening} />
       <main>
         <SceneWelcome ref={welcome} progress={opening} />
