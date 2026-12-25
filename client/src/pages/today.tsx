@@ -2,7 +2,6 @@ import type { ClassifiedEmail } from "@gmail-reader/shared"
 import { senderName } from "@gmail-reader/shared/format"
 import { useEffect, useState } from "react"
 
-import { PauseButton } from "@/components/pause-button"
 import { World } from "@/components/world"
 import { useToday, type Task } from "@/hooks/use-today"
 import { cn } from "@/lib/cn"
@@ -12,7 +11,6 @@ export function Today() {
   const today = useToday()
   const { emails, tasks } = today
   const { title, text } = describe(today)
-  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
     document.title = "Today · Glint"
@@ -20,10 +18,7 @@ export function Today() {
 
   return (
     <>
-      <World calm paused={paused} />
-      <header className="absolute top-3 right-3 z-10">
-        <PauseButton paused={paused} onToggle={() => setPaused(!paused)} />
-      </header>
+      <World calm />
       <main className="mx-auto grid max-w-[1320px] gap-14 px-6 pt-16 pb-18 text-lg lg:px-16 lg:pt-22 lg:pb-24">
         <h1 aria-live="polite" className="text-[clamp(2.5rem,5.4vw,5.25rem)] leading-[1.04] tracking-[-0.035em] statement">
           {title}

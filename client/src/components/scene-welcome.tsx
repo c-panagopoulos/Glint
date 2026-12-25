@@ -2,6 +2,7 @@ import { motion, useTransform, type MotionValue } from "motion/react"
 import { Fragment, type RefObject } from "react"
 
 import { useStill } from "@/hooks/use-still"
+import { glideTo } from "@/lib/glide"
 import { lensMask } from "@/lib/lenses"
 import { ease, ramp, useFocus } from "@/lib/timeline"
 
@@ -54,14 +55,27 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
           </motion.div>
         </motion.div>
 
-        <motion.div style={hint} className="absolute inset-x-0 bottom-[7vh] text-note">
-          <motion.div {...fadeIn(1.1)} className="grid gap-3 px-[8vw]">
-            <p className="text-pretty">{EXPLANATION}</p>
-            <p className="text-quiet">Scroll to put them on.</p>
+        {/* What it is belongs to the glasses. What to do is apart from it, at the edge of the screen. */}
+        <motion.div style={hint} className="absolute inset-x-0 top-[calc(50%+var(--lens)+4vh)] px-[8vw] text-note">
+          <motion.p {...fadeIn(1.1)} className="text-pretty">
+            {EXPLANATION}
+          </motion.p>
+        </motion.div>
+        <motion.div style={hint} className="absolute inset-x-0 bottom-[5vh] short:bottom-1.5">
+          <motion.div {...fadeIn(1.6)}>
+            <button
+              type="button"
+              onClick={() => ref.current && putOn(ref.current)}
+              className="hint group"
+            >
+              <Chevrons />
+              Scroll to put on my glasses
+              <Chevrons />
+            </button>
           </motion.div>
         </motion.div>
 
-        <div className="pane absolute inset-0 items-center">
+        <div className="pane absolute inset-0 items-center pointer-events-none">
           <motion.p aria-hidden="true" style={after} className="on-lens text-giant font-light">
             the way I see it.
           </motion.p>
@@ -73,6 +87,21 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
 
 const GREETING = "Welcome to the world"
 const EXPLANATION = "Glint shows me the emails that matter, on my smart glasses."
+
+/** A click on the hint scrolls through the opening. */
+function putOn(section: HTMLElement) {
+  glideTo(section.offsetTop + section.offsetHeight - window.innerHeight, 3.5)
+}
+
+/** Two arrows down. Light passes from the upper to the lower one. */
+function Chevrons() {
+  return (
+    <svg viewBox="0 0 14 16" aria-hidden="true" className="h-4 w-3.5 fill-none stroke-current stroke-[1.5]">
+      <path d="M2 2l5 5 5-5" className="chevron" />
+      <path d="M2 9l5 5 5-5" className="chevron [--wait:0.22s]" />
+    </svg>
+  )
+}
 
 function fadeIn(delay: number) {
   return {

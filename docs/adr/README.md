@@ -36,3 +36,4 @@ Each file records one decision: the context, what was decided, and the consequen
 | 0030 | [Colour says who speaks](0030-colour-says-who-speaks.md) | 2026-12-24 |
 | 0031 | [A shorter story with an earlier demo](0031-a-shorter-story.md) | 2026-12-25 |
 | 0032 | [The site works with a keyboard, a screen reader and a large zoom](0032-accessibility.md) | 2026-12-25 |
+| 0033 | [Hints only where they help](0033-hints-only-where-they-help.md) | 2026-12-25 |

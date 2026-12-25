@@ -12,8 +12,6 @@ interface WorldProps {
   opening?: MotionValue<number>
   /** Darker and softer, for pages with more text. */
   calm?: boolean
-  /** Stops the video. */
-  paused: boolean
 }
 
 /**
@@ -22,14 +20,14 @@ interface WorldProps {
  * The current footage needs the credit at the end of the story (CC BY 3.0).
  * The dark layer keeps the text readable, whatever the video shows.
  */
-export function World({ opening, calm = false, paused }: WorldProps) {
+export function World({ opening, calm = false }: WorldProps) {
   return (
     <div aria-hidden="true" className="fixed inset-0 -z-10 bg-night">
       {opening ? (
-        <ThroughGlasses progress={opening} paused={paused} />
+        <ThroughGlasses progress={opening} />
       ) : (
         <>
-          <Footage calm={calm} paused={paused} />
+          <Footage calm={calm} />
           <div className={cn("absolute inset-0", calm ? "bg-night/74" : "bg-night/68")} />
         </>
       )}
@@ -38,7 +36,7 @@ export function World({ opening, calm = false, paused }: WorldProps) {
 }
 
 /** The world through round glasses, which open to the full screen. */
-function ThroughGlasses({ progress, paused }: { progress: MotionValue<number>; paused: boolean }) {
+function ThroughGlasses({ progress }: { progress: MotionValue<number> }) {
   const scale = useTransform(progress, (p) => 1.3 - 0.3 * ease(merged(p)))
   const shade = useTransform(progress, (p) => 0.3 + 0.38 * merged(p))
   const turn = useHeadTurn()
@@ -50,7 +48,7 @@ function ThroughGlasses({ progress, paused }: { progress: MotionValue<number>; p
         <motion.div style={{ scale }} className="absolute inset-0">
           {/* x is in percent of this layer, which is a little wider than the screen. */}
           <motion.div style={{ x: turn, left: `-${TURN_ROOM}`, right: `-${TURN_ROOM}` }} className="absolute inset-y-0">
-            <Footage paused={paused} />
+            <Footage />
           </motion.div>
         </motion.div>
         <motion.div style={{ opacity: shade }} className="absolute inset-0 bg-night" />
@@ -65,7 +63,7 @@ function ThroughGlasses({ progress, paused }: { progress: MotionValue<number>; p
   )
 }
 
-function Footage({ calm = false, paused }: { calm?: boolean; paused: boolean }) {
+function Footage({ calm = false }: { calm?: boolean }) {
   const video = useRef<HTMLVideoElement>(null)
   const reduced = useReducedMotion()
   const look = cn("absolute -inset-[3%] size-[106%] max-w-none object-cover", calm && "blur-sm")
@@ -73,9 +71,8 @@ function Footage({ calm = false, paused }: { calm?: boolean; paused: boolean }) 
   useEffect(() => {
     if (!video.current) return
     video.current.playbackRate = calm ? 0.6 : 1
-    if (paused) video.current.pause()
-    else video.current.play().catch(() => {}) // the browser may refuse, and then the picture stays
-  }, [calm, paused, reduced])
+    video.current.play().catch(() => {}) // the browser may refuse, and then the picture stays
+  }, [calm, reduced])
 
   return (
     <div className="absolute inset-0 overflow-hidden">

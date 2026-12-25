@@ -1,6 +1,6 @@
 # 0032. The site works with a keyboard, a screen reader and a large zoom
 
-- Status: Accepted
+- Status: Accepted, the pause button was removed by [ADR 0033](0033-hints-only-where-they-help.md)
 - Date: 2026-12-25
 
 ## Context

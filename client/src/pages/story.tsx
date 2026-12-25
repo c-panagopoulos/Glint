@@ -1,7 +1,6 @@
-import { useScroll } from "motion/react"
-import { lazy, Suspense, useRef, useState } from "react"
+import { motion, useScroll } from "motion/react"
+import { lazy, Suspense, useRef, type MouseEvent } from "react"
 
-import { PauseButton } from "@/components/pause-button"
 import { ProgressLine } from "@/components/progress-line"
 import { Reveal } from "@/components/reveal"
 import { SceneFlood } from "@/components/scene-flood"
@@ -11,7 +10,9 @@ import { SceneWelcome } from "@/components/scene-welcome"
 import { SceneWhy } from "@/components/scene-why"
 import { World } from "@/components/world"
 import { useStill } from "@/hooks/use-still"
-import { useSceneProgress } from "@/lib/timeline"
+import { cn } from "@/lib/cn"
+import { skipTo } from "@/lib/glide"
+import { ramp, useFade, useSceneProgress } from "@/lib/timeline"
 
 // The app of the glasses is large and not on the first screens, so the page does not wait for it.
 const GlassesDemo = lazy(() => import("@/components/glasses-demo").then((m) => ({ default: m.GlassesDemo })))
@@ -25,16 +26,24 @@ export function Story() {
   const opening = useSceneProgress(welcome)
   const { scrollYProgress: page } = useScroll()
   const still = useStill()
-  const [paused, setPaused] = useState(false)
+  // Only an offer at the start. Later the visitor is in the story, or already past the demo.
+  const skip = useFade(opening, (p) => 1 - ramp(p, 0.5, 0.62))
 
   return (
     <>
-      <World opening={still ? undefined : opening} paused={paused} />
-      <header className="fixed top-[max(14px,2.6vh,env(safe-area-inset-top))] right-[6vw] z-10 flex items-center gap-2 text-lg">
-        <PauseButton paused={paused} onToggle={() => setPaused(!paused)} />
-        <a href="#demo" className="flex min-h-11 items-center text-quiet hover:text-voice">
+      <World opening={still ? undefined : opening} />
+      <header className="relative z-10">
+        <motion.a
+          href="#demo"
+          onClick={still ? undefined : skipToDemo}
+          style={still ? undefined : skip}
+          className={cn(
+            "hint hint-frame top-(--bar-top) right-[6vw]",
+            still ? "absolute" : "fixed"
+          )}
+        >
           Skip to the demo
-        </a>
+        </motion.a>
       </header>
       <ProgressLine progress={page} opening={opening} />
       <main>
@@ -75,4 +84,12 @@ export function Story() {
       </main>
     </>
   )
+}
+
+function skipToDemo(event: MouseEvent) {
+  const demo = document.getElementById("demo")
+  if (!demo || event.ctrlKey || event.metaKey || event.shiftKey) return // a new tab or window
+  event.preventDefault()
+  demo.focus({ preventScroll: true }) // as the link does without this function
+  void skipTo(demo.offsetTop)
 }

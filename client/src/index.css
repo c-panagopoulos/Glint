@@ -22,6 +22,19 @@
     }
   }
 
+  /* Light on one of the arrows of the first hint. */
+  --animate-chevron: chevron 1.8s ease-in-out;
+  @keyframes chevron {
+    35% {
+      opacity: 1;
+      transform: translateY(1px);
+    }
+    75% {
+      opacity: 0.4;
+      transform: none;
+    }
+  }
+
   --color-night: #050907;
   --color-focus: #effff4;
 
@@ -63,11 +76,14 @@
 /* Radius of one lens at the start of the story. */
 :root {
   --lens: min(23vh, 18.4vw);
+  --bar-top: max(14px, 2.6vh, env(safe-area-inset-top));
   --pane-top: 6rem;
   --pane-bottom: 4.5rem;
 }
 
-/* A phone on its side: smaller text, so that every scene fits below "Skip to the demo". */
+/* A phone on its side: smaller text, so that every scene fits below the buttons at the top. */
+@custom-variant short (@media (height < 30em));
+
 @media (height < 30em) {
   :root {
     --pane-top: 3.75rem;
@@ -89,6 +105,45 @@
   text-shadow:
     0 0 0.42em rgb(80 255 150 / 0.42),
     0 0 1.4em rgb(2 10 6 / 0.9);
+}
+
+/* A quiet line that says what to do. */
+@utility hint {
+  @apply inline-flex min-h-11 items-center justify-center gap-3.5 text-base text-quiet no-underline transition-colors duration-300 hover:text-voice short:min-h-9;
+}
+
+/* Light passes over the arrows four times, and again while the mouse is on the hint. */
+@utility chevron {
+  @apply opacity-40 motion-safe:animate-chevron;
+  animation-delay: calc(2.4s + var(--wait, 0s));
+  animation-iteration-count: 4;
+  .group:is(:hover, :focus-visible) & {
+    animation-delay: var(--wait, 0s);
+    animation-iteration-count: infinite;
+  }
+}
+
+/* A thin frame that draws itself under the mouse, from two opposite corners. */
+@utility hint-frame {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -1rem;
+    --line: linear-gradient(currentColor, currentColor) no-repeat;
+    background:
+      var(--line) 0 0 / var(--drawn, 0%) 1px,
+      var(--line) 0 0 / 1px var(--drawn, 0%),
+      var(--line) 100% 100% / var(--drawn, 0%) 1px,
+      var(--line) 100% 100% / 1px var(--drawn, 0%);
+    opacity: 0;
+    @apply motion-safe:transition-[background-size,opacity] motion-safe:duration-500;
+  }
+  @media (hover: hover) {
+    &:hover::before {
+      --drawn: 100%;
+      opacity: 0.7;
+    }
+  }
 }
 
 /* One full screen with one idea in it. */
