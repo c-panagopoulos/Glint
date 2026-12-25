@@ -1,8 +1,10 @@
 import { motion, useScroll } from "motion/react"
 import { lazy, Suspense, useRef, type MouseEvent } from "react"
 
+import { NearMouse } from "@/components/near-mouse"
 import { ProgressLine } from "@/components/progress-line"
 import { Reveal } from "@/components/reveal"
+import { RisingText } from "@/components/rising-text"
 import { SceneFlood } from "@/components/scene-flood"
 import { SceneHow } from "@/components/scene-how"
 import { SceneWhat } from "@/components/scene-what"
@@ -52,9 +54,11 @@ export function Story() {
         <SceneFlood />
 
         <section id="demo" tabIndex={-1} className="pane outline-none max-lg:items-center max-lg:text-center">
-          <Reveal>
-            <h2 className="statement text-large">Try it.</h2>
-            <p className="mt-2 text-note text-quiet text-pretty">
+          <h2 className="statement text-large">
+            <RisingText>Try it.</RisingText>
+          </h2>
+          <Reveal delay={0.15} className="-mt-5">
+            <p className="text-note text-quiet text-pretty">
               This is what I see: the same app that runs on my glasses, with invented emails.
             </p>
           </Reveal>
@@ -67,18 +71,23 @@ export function Story() {
         <SceneWhy />
 
         <section className="pane">
-          <Reveal className="grid gap-7">
-            <h2 className="text-note text-quiet">How I built it</h2>
+          <h2 className="text-note text-quiet">
+            <RisingText>How I built it</RisingText>
+          </h2>
+          <Reveal delay={0.15}>
             <p className="statement max-w-[13.5em] text-giant">
-              React, TypeScript, Express, PostgreSQL and a local LLM.
+              <NearMouse>React, TypeScript, Express, PostgreSQL and a local LLM.</NearMouse>
             </p>
           </Reveal>
           <p className="mt-[3vh] text-[clamp(1.625rem,2.8vw,2.75rem)] font-light">
-            <a href={GITHUB_URL}>See the code on GitHub</a>
+            <a href={GITHUB_URL} className="drawn-line">See the code on GitHub</a>
           </p>
           <p className="mt-[6vh] text-base text-quiet">
-            Video: part of <a href={VIDEO_URL}>Walk on an Autumn Night in Shanghai</a> by LOVE SHANGHAI,{" "}
-            <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, blurred and slowed down.
+            Video: part of <a href={VIDEO_URL} className="drawn-line">Walk on an Autumn Night in Shanghai</a> by LOVE SHANGHAI,{" "}
+            <a href="https://creativecommons.org/licenses/by/3.0/" className="drawn-line">
+              CC BY 3.0
+            </a>
+            , blurred and slowed down.
           </p>
         </section>
       </main>

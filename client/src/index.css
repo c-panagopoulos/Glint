@@ -35,6 +35,25 @@
     }
   }
 
+  /* An underline leaves to the right and draws itself again from the left. */
+  --animate-redraw: redraw 0.8s ease-in-out;
+  @keyframes redraw {
+    from {
+      background-position: 100% 100%;
+    }
+    45% {
+      background-position: 100% 100%;
+      background-size: 0% var(--thickness);
+    }
+    46% {
+      background-position: 0 100%;
+      background-size: 0% var(--thickness);
+    }
+    to {
+      background-position: 0 100%;
+    }
+  }
+
   --color-night: #050907;
   --color-focus: #effff4;
 
@@ -143,6 +162,16 @@
       --drawn: 100%;
       opacity: 0.7;
     }
+  }
+}
+
+/* A link in the story. Its line is always there, and draws itself again under the mouse. */
+@utility drawn-line {
+  --thickness: max(1px, 0.045em);
+  @apply pb-[0.1em] no-underline;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% var(--thickness) no-repeat;
+  &:is(:hover, :focus-visible) {
+    @apply motion-safe:animate-redraw;
   }
 }
 
