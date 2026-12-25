@@ -1,14 +1,15 @@
-import { motion, useTransform, type MotionValue } from "motion/react"
-import { Fragment, type RefObject } from "react"
+import { motion, useMotionValueEvent, useTransform, type MotionValue } from "motion/react"
+import { Fragment, useState, type RefObject } from "react"
 
 import { useStill } from "@/hooks/use-still"
+import { cn } from "@/lib/cn"
 import { glideTo } from "@/lib/glide"
 import { lensMask } from "@/lib/lenses"
 import { ease, isTouch, ramp, useFocus } from "@/lib/timeline"
 
 interface SceneWelcomeProps {
-  /** The page measures this section, because the lens itself is in World. */
-  ref: RefObject<HTMLElement | null>
+  /** The page measures the opening with this, because the lens itself is in World. */
+  ref: RefObject<HTMLDivElement | null>
   progress: MotionValue<number>
 }
 
@@ -32,10 +33,13 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
   }
 
   return (
-    <section ref={ref} className="relative h-[280vh] pointer-coarse:h-[200vh]">
-      {/* The two places where a swipe may stop while the opening plays on a touch screen. */}
-      <div id="opening-start" className="absolute inset-x-0 top-0 h-svh" />
-      <div id="opening-end" className="absolute inset-x-0 bottom-0 h-svh" />
+    <section className="relative h-[340vh] pointer-coarse:h-[250vh]">
+      {/* The opening. The section is longer, so the last words stay while the glasses in them light up. */}
+      <div ref={ref} className="absolute inset-x-0 top-0 h-[280vh] pointer-coarse:h-[200vh]">
+        {/* The two places where a swipe may stop while the opening plays on a touch screen. */}
+        <div id="opening-start" className="absolute inset-x-0 top-0 h-svh" />
+        <div id="opening-end" className="absolute inset-x-0 bottom-0 h-svh" />
+      </div>
       <h1 className="sr-only">Welcome to the world the way I see it.</h1>
       <div className="sticky top-0 h-svh overflow-hidden text-center">
         <motion.div aria-hidden="true" style={before} className="absolute inset-0">
@@ -79,8 +83,8 @@ export function SceneWelcome({ ref, progress }: SceneWelcomeProps) {
         </motion.div>
 
         <div className="pane absolute inset-0 items-center pointer-events-none">
-          <motion.p aria-hidden="true" style={after} className="on-lens text-giant font-light">
-            the way I see it.
+          <motion.p aria-hidden="true" style={after} className="on-lens text-giant font-light text-balance">
+            the way I <See progress={progress} /> it.
           </motion.p>
         </div>
       </div>
@@ -96,6 +100,41 @@ function putOn(section: HTMLElement) {
   const end = section.offsetTop + section.offsetHeight - window.innerHeight
   if (isTouch) window.scrollTo({ top: end, behavior: "smooth" }) // the opening plays by itself
   else glideTo(end, 3.5)
+}
+
+/**
+ * The word "see", where the two round letters become glasses. When the words have appeared, a
+ * bridge draws itself between them, and then the glasses light up. It takes its own time, because
+ * on a phone the opening ends too soon to notice it.
+ */
+function See({ progress }: { progress: MotionValue<number> }) {
+  const [seen, setSeen] = useState(false)
+  useMotionValueEvent(progress, "change", (p) => setSeen(p > 0.78))
+
+  const lens = cn("transition-[color,text-shadow] duration-500", seen && "lit delay-750")
+  return (
+    <span className="relative inline-block">
+      s<span className={lens}>e</span>
+      <span className={cn("ml-[0.14em]", lens)}>e</span>
+      {/* 100 units are 1em, measured on the letters of Commissioner. */}
+      <svg
+        viewBox="0 0 100 100"
+        className={cn("absolute top-0 left-0 size-[1em] overflow-visible fill-none stroke-current", lens)}
+      >
+        <path
+          d="M86 57Q99.75 40 113.5 57"
+          pathLength={1}
+          strokeWidth={5.2}
+          strokeLinecap="round"
+          strokeDasharray="1 2"
+          className={cn(
+            "transition-[stroke-dashoffset,opacity] [transition-duration:500ms,1ms]",
+            seen ? "delay-250 [stroke-dashoffset:0]" : "opacity-0 [stroke-dashoffset:1]"
+          )}
+        />
+      </svg>
+    </span>
+  )
 }
 
 /** Two arrows down. Light passes from the upper to the lower one. */

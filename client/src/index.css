@@ -143,6 +143,14 @@
     0 0 1.4em rgb(2 10 6 / 0.9);
 }
 
+/* Light falls on the lenses in the word "see". */
+@utility lit {
+  @apply text-focus;
+  text-shadow:
+    0 0 0.16em rgb(190 255 214 / 0.75),
+    0 0 0.6em rgb(80 255 150 / 0.75);
+}
+
 /* A quiet line that says what to do. */
 @utility hint {
   @apply inline-flex min-h-11 items-center justify-center gap-3.5 text-base text-quiet no-underline transition-colors duration-300 hover:text-voice short:min-h-9;

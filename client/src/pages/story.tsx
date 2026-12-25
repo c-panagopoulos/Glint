@@ -24,7 +24,7 @@ const VIDEO_URL =
   "https://commons.wikimedia.org/wiki/File:Walk_on_an_Autumn_Night_in_Shanghai,_China_4K_HDR.webm"
 
 export function Story() {
-  const welcome = useRef<HTMLElement>(null)
+  const welcome = useRef<HTMLDivElement>(null)
   const opening = useOpening(welcome)
   const { scrollYProgress: page } = useScroll()
   const still = useStill()
