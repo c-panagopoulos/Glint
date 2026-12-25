@@ -10,6 +10,7 @@ import { SceneHow } from "@/components/scene-how"
 import { SceneWhat } from "@/components/scene-what"
 import { SceneWelcome } from "@/components/scene-welcome"
 import { SceneWhy } from "@/components/scene-why"
+import { VideoCredit } from "@/components/video-credit"
 import { World } from "@/components/world"
 import { useStill } from "@/hooks/use-still"
 import { cn } from "@/lib/cn"
@@ -20,8 +21,6 @@ import { ramp, useFade, useOpening } from "@/lib/timeline"
 const GlassesDemo = lazy(() => import("@/components/glasses-demo").then((m) => ({ default: m.GlassesDemo })))
 
 const GITHUB_URL = "https://github.com/c-panagopoulos/Glint"
-const VIDEO_URL =
-  "https://commons.wikimedia.org/wiki/File:Walk_on_an_Autumn_Night_in_Shanghai,_China_4K_HDR.webm"
 const LINKS = [
   { label: "Portfolio", href: "https://cpanagopoulos.dev" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/c-panagopoulos/" },
@@ -94,24 +93,20 @@ export function Story() {
         </section>
       </main>
       <footer className="grid gap-2 px-[8vw] pb-8 text-quiet">
-        <div className="flex flex-wrap items-center gap-x-5 sm:gap-x-7">
-          <p className="mr-auto py-2 text-note max-sm:w-full">Built by Charalampos Panagopoulos</p>
-          {LINKS.map(({ label, href }) => (
-            <a key={label} href={href} className="group flex min-h-11 items-center text-note text-voice no-underline">
-              <span className="drawn-line">{label}</span>
-            </a>
-          ))}
-        </div>
-        {/* The licence of the video asks for this on the site itself, but it can be quiet. */}
-        <details className="scroll-mb-8 text-sm" onToggle={(event) => event.currentTarget.scrollIntoView({ block: "nearest" })}>
-          <summary className="w-fit cursor-pointer list-none py-1.5 transition-colors hover:text-voice [&::-webkit-details-marker]:hidden">
-            Video credit
-          </summary>
-          <p className="pt-1">
-            Part of <a href={VIDEO_URL}>Walk on an Autumn Night in Shanghai</a> by LOVE SHANGHAI,{" "}
-            <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, blurred and slowed down.
+        <div className="flex flex-wrap items-center justify-between gap-x-7">
+          <p className="py-2 text-note text-voice">
+            <span className="text-sm text-quiet">Built by</span> Charalampos Panagopoulos
           </p>
-        </details>
+          {/* Always one row: on a phone it is as wide as the text above it. */}
+          <div className="flex justify-between gap-x-3 max-sm:w-full max-sm:max-w-sm sm:gap-x-7 sm:text-note">
+            {LINKS.map(({ label, href }) => (
+              <a key={label} href={href} className="group flex min-h-11 items-center text-voice no-underline">
+                <span className="drawn-line">{label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+        <VideoCredit />
       </footer>
     </>
   )

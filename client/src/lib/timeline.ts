@@ -31,8 +31,15 @@ export function useOpening(scene: RefObject<HTMLElement | null>) {
 
   useEffect(() => {
     if (!isTouch) return
-    if (window.scrollY < START) holdOpening("ready")
-    return () => holdOpening(undefined)
+    // Only for a finger. A reload or a screen reader may go to any place of the page.
+    const onTouch = () => {
+      if (window.scrollY < START && !open.current) holdOpening("ready")
+    }
+    window.addEventListener("touchstart", onTouch, { passive: true })
+    return () => {
+      window.removeEventListener("touchstart", onTouch)
+      holdOpening(undefined)
+    }
   }, [])
 
   useMotionValueEvent(scrollY, "change", (y) => {
@@ -47,7 +54,7 @@ export function useOpening(scene: RefObject<HTMLElement | null>) {
     animate(played, now ? 1 : 0, {
       duration: 1.4,
       ease: [0.3, 0.35, 0.5, 1], // no slow start: it must feel like an answer to the finger
-      onComplete: () => holdOpening(now ? undefined : "ready"),
+      onComplete: () => holdOpening(undefined),
     })
   })
 

@@ -120,7 +120,7 @@ export function GlassesDemo() {
     <div ref={root} className="flex w-full flex-col gap-7 lg:flex-row lg:items-center lg:gap-12">
       <div
         ref={controls}
-        className="relative mx-auto w-full max-w-[min(960px,calc((100svh-25rem)*1.94))] min-w-[min(100%,480px)] lg:mx-0"
+        className="relative mx-auto w-full max-w-[min(960px,calc((100svh-29.5rem)*1.94))] min-w-[min(100%,440px)] lg:mx-0 lg:max-w-[min(960px,calc((100svh-25rem)*1.94))] lg:min-w-[480px]"
       >
         <nav aria-label="App" className="mb-5 flex flex-wrap items-center justify-between gap-x-2 text-base sm:text-lg">
           <div className="flex gap-1.5 sm:gap-5">

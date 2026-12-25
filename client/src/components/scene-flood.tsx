@@ -30,7 +30,7 @@ function MovingFlood() {
       <div className="sr-only">
         <h2>Dozens of emails, every day.</h2>
         <p>One said that an API key expires in 3 days. Did you see it?</p>
-        <p>The noise fades. Two emails remain:</p>
+        <p>The noise fades. What matters stays:</p>
         <ul>
           {REMAINING.map(({ subject, sender }) => (
             <li key={subject}>
@@ -56,8 +56,8 @@ function MovingFlood() {
         </motion.div>
 
         <div className="pane pointer-events-none absolute inset-0 gap-[5.5vh]">
-          <motion.p style={remain} className="text-note text-quiet">
-            The noise fades. Two emails remain.
+          <motion.p style={remain} className="statement text-large">
+            The noise fades. What matters stays.
           </motion.p>
           {REMAINING.map((email) => (
             <Remaining key={email.subject} {...email} progress={progress} senderStyle={remain} />
@@ -177,7 +177,7 @@ function StillFlood() {
         <p className="statement text-large text-quiet">Did you see it?</p>
       </section>
       <section className="pane gap-[5.5vh]">
-        <h2 className="text-note text-quiet">The noise fades. Two emails remain.</h2>
+        <h2 className="statement text-large">The noise fades. What matters stays.</h2>
         {REMAINING.map(({ subject, sender }) => (
           <div key={subject}>
             <p className="on-lens max-w-[15em] text-large font-light text-balance">{subject}</p>

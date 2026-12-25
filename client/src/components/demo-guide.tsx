@@ -93,8 +93,8 @@ export function GuidePanel({ index, onNext, onSkip, onRestart }: GuidePanelProps
             exit={{ opacity: 0, x: -slide }}
             transition={{ duration: 0.2, ease: "easeOut" }}
           >
-            <h3 className="text-2xl font-light tracking-tight">{step?.title ?? "Your turn"}</h3>
-            <p className="mt-2 text-lg leading-normal text-quiet text-pretty">
+            <h3 className="text-[1.625rem] leading-tight font-medium tracking-tight">{step?.title ?? "Your turn"}</h3>
+            <p className="mt-2.5 text-base leading-normal text-quiet text-pretty">
               {step?.text ?? "Click anything on the display. On my glasses I do the same with swipes and taps."}
             </p>
           </motion.div>
