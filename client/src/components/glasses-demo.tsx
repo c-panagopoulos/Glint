@@ -42,6 +42,7 @@ export function GlassesDemo() {
   function goOn() {
     if (!app || !step) return
     step.action?.(app)
+    if (stepIndex === GUIDE.length - 1) app.openTab("mail") // visitors continue from the first screen
     setStepIndex(stepIndex + 1)
   }
 

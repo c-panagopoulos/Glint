@@ -115,8 +115,8 @@ export function GuidePanel({ index, onNext, onSkip, onRestart }: GuidePanelProps
           </>
         ) : (
           // The second half of a double click on "Try it myself" must not start the guide again.
-          <button type="button" onClick={(event) => event.detail < 2 && onRestart()} className="group min-h-11 text-quiet transition-colors hover:text-voice">
-            <span className="drawn-line">Show the guide again</span>
+          <button type="button" onClick={(event) => event.detail < 2 && onRestart()} className="min-h-11 text-quiet transition-colors hover:text-voice">
+            Show the guide again
           </button>
         )}
       </p>
