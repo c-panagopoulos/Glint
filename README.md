@@ -1,5 +1,7 @@
 ![Glint. The emails that matter, on my smart glasses.](docs/images/banner.jpg)
 
+<div align="center">
+
 ![TypeScript](https://img.shields.io/badge/TypeScript-0b1410?style=for-the-badge&logo=typescript&logoColor=7dffa8)
 ![Node.js](https://img.shields.io/badge/Node.js-0b1410?style=for-the-badge&logo=nodedotjs&logoColor=7dffa8)
 ![Express](https://img.shields.io/badge/Express-0b1410?style=for-the-badge&logo=express&logoColor=7dffa8)
@@ -10,6 +12,8 @@
 ![Vite](https://img.shields.io/badge/Vite-0b1410?style=for-the-badge&logo=vite&logoColor=7dffa8)
 ![Gemma](https://img.shields.io/badge/Gemma-0b1410?style=for-the-badge&logo=googlegemini&logoColor=7dffa8)
 ![Tailscale](https://img.shields.io/badge/Tailscale-0b1410?style=for-the-badge&logo=tailscale&logoColor=7dffa8)
+
+</div>
 
 Glint reads my Gmail, lets a language model on my own server decide which emails matter, and shows only those on my [Even Realities G2](https://www.evenrealities.com/) smart glasses, on my phone and on a web page.
 
