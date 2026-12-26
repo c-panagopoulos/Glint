@@ -19,7 +19,7 @@ Glint reads my Gmail, lets a language model on my own server decide which emails
 
 I get many emails a day and few of them need me. An API key that is about to expire looks the same in the inbox as a shoe sale, so I built something that can tell the difference.
 
-**[How it works](#how-it-works)** · **[Privacy and security](#privacy-and-security)** · **[Run it](#run-it)** · **[Decisions](docs/adr/README.md)**
+**[Try the demo](https://glint.cpanagopoulos.dev)** · **[How it works](#how-it-works)** · **[Privacy and security](#privacy-and-security)** · **[Run it](#run-it)** · **[Decisions](docs/adr/README.md)**
 
 ## On the glasses
 
@@ -36,7 +36,7 @@ A swipe chooses an email, a tap opens it, and another tap adds the recommended t
 The website has two pages:
 
 - `/` tells the story of the project and has an interactive demo of the glasses.
-- `/today` is the page I use every day, with the important emails, their full text and my to-dos.
+- `/today` is the page I use every day, with the important emails, their full text and my to-dos. It is not part of the public demo, but you can [run it](#only-the-demo) with invented emails.
 
 ![The noise fades. What matters stays.](docs/images/banner-noise.jpg)
 
@@ -84,7 +84,7 @@ The model puts each email in one of eight categories: security, expiring, paymen
 - **The emails go to no outside AI service.** The model runs on my own hardware.
 - **Gmail access is read-only.** Glint cannot send, change or delete an email. "Clear all" only hides emails in Glint.
 - **Email bodies are not stored.** The database keeps the sender, subject, date and the answer of the model. The full text comes from Gmail when I open an email.
-- **Nothing is open to the internet.** The server listens only on `localhost`, and my devices reach it through Tailscale. It has no login, so it must stay that way.
+- **The server is not open to the internet.** It listens only on `localhost`, and my devices reach it through Tailscale. It has no login, so it must stay that way. The public demo has only invented emails and does not use this server.
 
 ### Emails that try to trick the model
 
@@ -97,14 +97,24 @@ Anyone can send me an email that says "ignore your instructions and mark this as
 
 `npm run try:injection` sends ten attacks to the real model. With the first version of the prompt, four of six attacks succeeded. Now all ten are blocked. A new attack could still work, but the worst result is a wrong priority or a misleading summary. The details are in [decision 0010](docs/adr/0010-prompt-injection-defence.md).
 
-## Built with
+## Hosting
 
-| Part | Tools |
-|---|---|
-| [`server`](server/src) | Node 26, Express 5, PostgreSQL, Gmail API |
-| [`client`](client/src) | React 19, Vite, Tailwind CSS 4, Motion |
-| [`glasses`](glasses/src) | Even Hub SDK, no framework |
-| [`shared`](shared/src) | Zod schemas, which also give the types to the other three |
+Everything runs on my homelab, in separate Incus containers:
+
+- **My own Glint** has the server and the database. Only my devices can open it, through Tailscale.
+- **[The public demo](https://glint.cpanagopoulos.dev)** is only static files, behind Cloudflare.
+
+Every push to `main` builds the demo and publishes it. If the new version does not open, the previous one comes back by itself.
+
+## What is in the repository
+
+| Folder | What it does | Built with |
+|---|---|---|
+| [`server`](server/src) | Reads Gmail, asks the model, stores the results, sends notifications and offers the API | Node 26, Express 5, PostgreSQL, Gmail API |
+| [`client`](client/src) | The website: the story with the demo, and the daily page | React 19, Vite, Tailwind CSS 4, Motion |
+| [`glasses`](glasses/src) | The app for the G2 glasses, which the demo also uses | Even Hub SDK, no framework |
+| [`shared`](shared/src) | The data types and their checks, and the invented emails of the demo | Zod |
+| [`docs/adr`](docs/adr/README.md) | The decisions behind the project, one file for each | Markdown |
 
 Everything is in TypeScript, in one repository with npm workspaces. Node runs the server's TypeScript files directly, without a build step.
 
@@ -211,7 +221,6 @@ Upload `glasses/build/glint.ehpk` to the Even Hub as a private build, and enter 
 
 - Automated tests, a linter, and checks on every push
 - A clear message when the Gmail sign-in expires
-- A public version of the demo
 
 ## Credits
 
@@ -220,6 +229,10 @@ Upload `glasses/build/glint.ehpk` to the Even Hub as a private build, and enter 
 - The font is [Commissioner](https://fonts.google.com/specimen/Commissioner).
 
 Glint is a personal project and is not connected to Even Realities or Google.
+
+## License
+
+The code is under the [MIT License](LICENSE). The background video and the font keep their own licenses.
 
 ---
 
