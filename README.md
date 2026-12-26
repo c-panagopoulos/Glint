@@ -99,10 +99,12 @@ Anyone can send me an email that says "ignore your instructions and mark this as
 
 ## Hosting
 
-Everything runs on my homelab, in separate Incus containers:
+Everything runs on my homelab. My own Glint and the public demo are in separate Incus containers:
 
 - **My own Glint** has the server and the database. Only my devices can open it, through Tailscale.
 - **[The public demo](https://glint.cpanagopoulos.dev)** is only static files, behind Cloudflare.
+
+The language model and ntfy run next to them, in Docker.
 
 Every push to `main` builds the demo and publishes it. If the new version does not open, the previous one comes back by itself.
 
