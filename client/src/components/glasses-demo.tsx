@@ -159,8 +159,8 @@ export function GlassesDemo() {
           {screen.map((area) => {
             const action = actionOf(area)
             if (!action && !isTarget(area.name)) return null
-            const place = placeOf(area)
-            if (!action) return <div key={area.name} data-target={area.name} style={place} className="absolute" />
+            const style = placeOf(area)
+            if (!action) return <div key={area.name} data-target={area.name} style={style} className="absolute" />
             const { disabled, onClick } = control(area.name, action)
             return (
               <button
@@ -170,11 +170,24 @@ export function GlassesDemo() {
                 aria-label={spoken(area.content)}
                 disabled={disabled}
                 onClick={onClick}
-                style={place}
+                style={style}
                 className="absolute rounded-lg transition-colors enabled:hover:bg-lens/10 enabled:active:bg-lens/20 disabled:cursor-default"
               />
             )
           })}
+          {!view.canGoBack &&
+            closedTabs(screen).map(({ label, style }) => (
+              // The bar above has the same buttons, so the keyboard and screen readers skip these.
+              <button
+                key={label}
+                type="button"
+                tabIndex={-1}
+                aria-hidden="true"
+                {...control(label, () => app.openTab(label === "Mail" ? "mail" : "todo"))}
+                style={style}
+                className="absolute rounded-lg transition-colors enabled:hover:bg-lens/10 enabled:active:bg-lens/20 disabled:cursor-default"
+              />
+            ))}
         </div>
 
         <GuideFrame container={controls} step={step} layout={screen} />
@@ -209,11 +222,32 @@ function spoken(content: string) {
 function placeOf({ name, x, y, width, height, content }: Area) {
   const isChoice = name === "first" || name === "second" // their areas reach the edge of the display
   const space = 4
+  return place(x - space, y - space, (isChoice ? getTextWidth(content) : width) + 2 * space, height + 2 * space)
+}
+
+/**
+ * The tabs in the top row of the display that are not open. The open one is in brackets.
+ * The glasses get the row as one text, so the place of each tab comes from the width of the text.
+ */
+function closedTabs(screen: Screen) {
+  const header = screen.find(({ name }) => name === "header")
+  if (!header) return []
+  return [...header.content.matchAll(/(\[ )?(Mail|To do)( [\d/]+)?/g)]
+    .filter(([, bracket]) => !bracket)
+    .map(({ 0: text, 2: label = "", index }) => {
+      const x = header.x + getTextWidth(header.content.slice(0, index))
+      // Up to the edge of the display, so it is large enough for a finger.
+      return { label, style: place(x - 14, VIEW.y, getTextWidth(text) + 28, header.height + 4 - VIEW.y) }
+    })
+}
+
+/** From the pixels of the glasses to percent of the drawing. */
+function place(x: number, y: number, width: number, height: number) {
   const percent = (value: number, all: number) => `${(value / all) * 100}%`
   return {
-    left: percent(x - space - VIEW.x, VIEW.width),
-    top: percent(y - space - VIEW.y, VIEW.height),
-    width: percent((isChoice ? getTextWidth(content) : width) + 2 * space, VIEW.width),
-    height: percent(height + 2 * space, VIEW.height),
+    left: percent(x - VIEW.x, VIEW.width),
+    top: percent(y - VIEW.y, VIEW.height),
+    width: percent(width, VIEW.width),
+    height: percent(height, VIEW.height),
   }
 }
