@@ -21,7 +21,7 @@ function createPreview() {
   const important = emails.filter((email) => email.classification.priority !== "low")
   return listScreen(
     { open: "mail", selected: false, mail: `Mail 1/${important.length}`, todo: `To do ${todos.length}`, problem: "" },
-    important.map((email, index) => emailRow(email, index === 0, now)),
+    important.map((email) => emailRow(email, now)),
     0,
     now
   )

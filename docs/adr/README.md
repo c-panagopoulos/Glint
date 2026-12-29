@@ -44,6 +44,7 @@ The app for the G2, and how a new email reaches me.
 | 0020 | [Notifications through ntfy and the phone](0020-notifications-through-ntfy.md) | 2026-12-23 |
 | 0021 | [Install the G2 app as a private build, with a key](0021-private-build-with-a-key.md) | 2026-12-23 |
 | 0022 | [Fewer emails per screen, and the full text in pages](0022-glasses-pages.md) | 2026-12-24 |
+| 0038 | [Lines on the glasses are characters](0038-lines-from-characters.md) | 2026-12-29 |
 
 ## Website
 

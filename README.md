@@ -25,7 +25,7 @@ I get many emails a day and few of them need me. An API key that is about to exp
 
 | The list | An open email |
 |---|---|
-| ![Three important emails on the display of the glasses, each with sender, time and a one-line summary](docs/images/glasses-list.jpg) | ![An open email with its summary, a recommended to-do, the sender and the reason it is important](docs/images/glasses-email.jpg) |
+| ![Three important emails on the display of the glasses, each with sender, time and a one-line summary](docs/images/glasses-list.jpg) | ![An open email with its summary, a recommended to-do, the sender and the subject](docs/images/glasses-email.jpg) |
 
 A swipe chooses an email, a tap opens it, and another tap adds the recommended task to a to-do list. These pictures come from the demo on the website, which runs the same code as the app on the glasses. All emails in them are invented.
 

@@ -20,7 +20,7 @@ import {
 // to the glasses, and the website runs the same code in its demo.
 
 const refreshSeconds = 60;
-const dotMs = 500;
+const frameMs = 250; // of the loading animation
 const longWaitMs = 30_000; // after this, the loading text says what we know so far
 const loadingFailed = "Could not load the full email. Close it and open it to try again.";
 
@@ -50,7 +50,7 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
   let secondSelected = false; // in a question with two choices. The first one changes nothing.
   // The emails that "Clear all" is asking about, or null when it is not asking.
   let toClear: ClassifiedEmail[] | null = null;
-  let loadingFrame = 0; // counts the steps of the moving dots
+  let loadingFrame = 0; // counts the steps of the loading animation
   const fullTexts = new Map<string, string>(); // by email id, so opening it again is instant
 
   function importantEmails(): ClassifiedEmail[] {
@@ -120,19 +120,18 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
 
     const tabs = currentTabs();
     const index = selectedIndex(tab);
-    const isSelected = (row: number) => !tabsSelected && row === index;
 
     if (tab === "todo") {
       const todo = selectedTodo();
       if (!todo) return messageScreen("Nothing to do", "Open an email and tap to add its to-do", now, tabs);
       if (open) return todoScreen(todo, secondSelected, `${index + 1}/${inbox.todos.length}`, now);
-      return listScreen(tabs, inbox.todos.map((row, i) => todoRow(row, isSelected(i), now)), index, now);
+      return listScreen(tabs, inbox.todos.map((row) => todoRow(row, now)), index, now);
     }
 
     const email = selectedEmail();
     if (!email) {
       if (isLoading()) {
-        return loadingFrame * dotMs < longWaitMs
+        return loadingFrame * frameMs < longWaitMs
           ? loadingScreen("Checking your emails", loadingFrame, now, tabs)
           : messageScreen("Nothing important so far", "Still checking the other emails", now, tabs);
       }
@@ -145,7 +144,7 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
       const status = isAdded(email) ? "Added" : actionFailed || "Tap to add";
       return emailScreen(email, pages, Math.min(page, pages.length), status, now);
     }
-    return listScreen(tabs, importantEmails().map((row, i) => emailRow(row, isSelected(i), now)), index, now);
+    return listScreen(tabs, importantEmails().map((row) => emailRow(row, now)), index, now);
   }
 
   const redraw = () => draw(currentScreen());
@@ -311,7 +310,7 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
     redraw();
   }
 
-  // Moves the dots of the loading text.
+  // Moves the line below the loading text.
   function animate() {
     if (!isLoading()) {
       loadingFrame = 0;
@@ -320,7 +319,7 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
     loadingFrame++;
     redraw();
     // Ask more often while loading, so the first emails appear soon after they are ready.
-    if (inbox && loadingFrame % (5000 / dotMs) === 0) void refresh();
+    if (inbox && loadingFrame % (5000 / frameMs) === 0) void refresh();
   }
 
   // A touch changes the state, and then the screen is drawn again.
@@ -356,7 +355,7 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
     // Keeps the screen up to date. Returns a function that stops it.
     start() {
       void refresh();
-      const dots = setInterval(animate, dotMs);
+      const animation = setInterval(animate, frameMs);
       const refreshing = setInterval(refresh, refreshSeconds * 1000);
       // Redraws when the minute changes, for the clock and the "5 min ago" texts.
       let minute: ReturnType<typeof setTimeout>;
@@ -366,7 +365,7 @@ export function createApp({ api, draw, leave, onConnection }: Options) {
       };
       tick();
       return () => {
-        clearInterval(dots);
+        clearInterval(animation);
         clearInterval(refreshing);
         clearTimeout(minute);
       };

@@ -36,9 +36,21 @@ export const rowsPerPage = 3;
 const rowHeight = 85; // three lines of text and the line below them
 const linesPerPage = 9; // of the full text of an email
 
-// In front of what is selected. The other one is as wide, so nothing moves when it changes.
-const mark = "> ";
+// The SDK draws no shapes, but its font has lines that join when they are next to each other.
+// They are text, so moving one sends a few characters and not the whole page.
+export const thinLine = "─";
+export const thickLine = "━";
+export const mark = "┃"; // in front of what is selected
+
+// As wide as the mark, so nothing moves when the selection changes.
 const noMark = " ".repeat(Math.round(getTextWidth(mark) / getTextWidth(" ")));
+const rowWidth = textWidth - getTextWidth(mark);
+
+// A thin line with a thick part, both in pieces as wide as one character.
+function track(pieces: number, start: number, length: number): string {
+  const end = Math.min(pieces, start + length);
+  return thinLine.repeat(start) + thickLine.repeat(end - start) + thinLine.repeat(pieces - end);
+}
 
 function text(name: string, y: number, height: number, content: string, brightness = bright): Area {
   return { name, x: 0, y, width, height, content, brightness, kind: "text" };
@@ -84,18 +96,33 @@ export type Tab = "mail" | "todo";
 export type Tabs = { open: Tab; selected: boolean; mail: string; todo: string; problem: string };
 
 function tabsHeader({ open, selected, mail, todo, problem }: Tabs, now: number): Area[] {
-  const tab = (name: Tab, label: string) => (name === open ? `[ ${label} ]` : label);
-  const markAt = (name: Tab) => (selected && name !== open ? mark : noMark);
-  const tabs = `${tab("mail", mail)}    | ${markAt("todo")}${tab("todo", todo)}`;
-  const brightness = selected ? bright : dim;
+  // The line below is thick under the open tab. It is made of whole characters, so each tab
+  // takes the space of a few of them, with its text in the middle.
+  const piece = getTextWidth(thickLine);
+  const pieces = Math.floor(width / piece);
+  const lineX = Math.floor((width - pieces * piece) / 2);
+  const piecesOf = (label: string) => Math.ceil(getTextWidth(label) / piece);
+  const gap = 2;
 
-  // The row is one area, because the display has no free one. Spaces move the tabs to the
-  // middle. A problem needs that space, so then everything starts from the left.
-  const start = clockTime(now);
-  if (problem) return topRow(`${start}  ${markAt("mail")}${tabs}  ·  ${problem}`, brightness);
-  const tabsX = (width - getTextWidth(tabs)) / 2 - getTextWidth(mark);
-  const free = Math.max(1, Math.round((tabsX - getTextWidth(start)) / getTextWidth(" ")));
-  return topRow(start + " ".repeat(free) + markAt("mail") + tabs, brightness);
+  // The tabs are in the middle. A problem needs that space, so then they are next to the clock.
+  const mailStart = problem ? 4 : Math.floor((pieces - piecesOf(mail) - gap - piecesOf(todo)) / 2);
+  const todoStart = mailStart + piecesOf(mail) + gap;
+
+  // The row is one area, because the display has no free one, so spaces move the tabs.
+  const add = (row: string, name: Tab, label: string, start: number) => {
+    const x = lineX + start * piece + (piecesOf(label) * piece - getTextWidth(label)) / 2;
+    const free = x - getTextWidth(mark) - getTextWidth(row);
+    const spaces = " ".repeat(Math.max(0, Math.round(free / getTextWidth(" "))));
+    return row + spaces + (selected && name !== open ? mark : noMark) + label;
+  };
+  const row = add(add(clockTime(now), "mail", mail, mailStart), "todo", todo, todoStart);
+
+  const areas = topRow(problem ? `${row}  ·  ${problem}` : row, selected ? bright : dim);
+  const underline = open === "mail" ? track(pieces, mailStart, piecesOf(mail)) : track(pieces, todoStart, piecesOf(todo));
+  // The characters are in the middle of their line of text, so it starts inside the row.
+  const y = headerHeight + 3 - Math.floor(lineHeight / 2);
+  areas[areas.length - 1] = { ...text("line0", y, lineHeight, underline, dim), x: lineX, width: width - lineX };
+  return areas;
 }
 
 // Shows the page with the row `index`, which is not selected while a tab is.
@@ -108,29 +135,29 @@ export function listScreen(tabs: Tabs, rows: string[][], index: number, now: num
     // In the middle between the two lines, also when the text is short.
     const textHeight = lines.length * lineHeight;
     const top = y + Math.floor((rowHeight - 3 - textHeight) / 2);
-    const brightness = !tabs.selected && start + row === index ? bright : dim;
+    const selected = !tabs.selected && start + row === index;
+    const content = lines.map((line) => (selected ? mark : noMark) + line).join("\n");
 
-    areas.push(text(`row${row}`, top, textHeight, lines.join("\n"), brightness));
+    areas.push(text(`row${row}`, top, textHeight, content, selected ? bright : dim));
     // The last row ends at the edge of the display, and a line there would be area number 9.
     if (row < rowsPerPage - 1) areas.push(line(`line${row + 1}`, y + rowHeight - 3));
   });
   return areas;
 }
 
-export function emailRow(email: ClassifiedEmail, selected: boolean, now: number): string[] {
+export function emailRow(email: ClassifiedEmail, now: number): string[] {
   const { priority, summary } = email.classification;
-  const sender = `${selected ? "> " : ""}${senderName(email.from)}`;
   const label = priority === "high" ? " · Important" : "";
   return [
-    spread(sender, timeAgo(email.receivedAt, now), textWidth, label),
-    ...firstLines(wrap(oneLine(summary), textWidth), 2, textWidth),
+    spread(senderName(email.from), timeAgo(email.receivedAt, now), rowWidth, label),
+    ...firstLines(wrap(oneLine(summary), rowWidth), 2, rowWidth),
   ];
 }
 
-export function todoRow(todo: Todo, selected: boolean, now: number): string[] {
+export function todoRow(todo: Todo, now: number): string[] {
   return [
-    ...firstLines(wrap(oneLine(`${selected ? "> " : ""}${todo.text}`), textWidth), 2, textWidth),
-    spread(senderName(todo.from), timeAgo(todo.addedAt, now), textWidth),
+    ...firstLines(wrap(oneLine(todo.text), rowWidth), 2, rowWidth),
+    spread(senderName(todo.from), timeAgo(todo.addedAt, now), rowWidth),
   ];
 }
 
@@ -154,34 +181,36 @@ export function emailScreen(
   todoStatus: string,
   now: number,
 ): Screen {
-  const { category, priority, summary, reason, todo } = email.classification;
+  const { category, priority, summary, todo } = email.classification;
   const title = `${priorityLabels[priority]} · ${categoryLabels[category]}  ${page + 1}/${pages.length + 1}`;
   if (page > 0) return [...header(title, now), text("page", top, height - top, pages[page - 1] ?? "")];
 
-  // The details stay at the bottom, away from the summary, and the to-do is between them.
-  const detailsTop = height - 12 - 3 * lineHeight;
-  const summaryLines = firstLines(wrap(oneLine(summary), textWidth), todo ? 3 : 5, textWidth);
+  // The details stay at the bottom, below a line. The summary and the to-do share the rest.
+  const detailsTop = height - 6 - 2 * lineHeight;
+  const detailsLine = detailsTop - 7;
+  const x = 8;
+  const todoLines = todo && [
+    spread("Recommended to-do", todoStatus, frameTextWidth(x)),
+    ...firstLines(wrap(oneLine(todo), frameTextWidth(x)), 2, frameTextWidth(x)),
+  ];
+  const frameHeight = todoLines ? todoLines.length * lineHeight + 2 * frameEdge : 0;
+  const summaryCount = Math.floor((detailsLine - top - frameHeight) / lineHeight);
+  const summaryLines = firstLines(wrap(oneLine(summary), textWidth), summaryCount, textWidth);
   const summaryEnd = top + summaryLines.length * lineHeight;
+
   const areas = [
     ...header(title, now),
     text("summary", top, summaryEnd - top, summaryLines.join("\n")),
-    text("details", detailsTop, 3 * lineHeight, [
-      spread(senderName(email.from), timeAgo(email.receivedAt, now), textWidth),
-      cut(email.subject, textWidth),
-      cut(`Why: ${reason}`, textWidth),
+    line("line1", detailsLine),
+    text("details", detailsTop, 2 * lineHeight, [
+      spread(`From: ${senderName(email.from)}`, timeAgo(email.receivedAt, now), textWidth),
+      cut(`Subject: ${email.subject}`, textWidth),
     ].join("\n")),
   ];
-  if (!todo) return areas;
-
-  const free = detailsTop - summaryEnd;
-  const fits = Math.min(3, Math.floor((free - 2 * frameEdge) / lineHeight));
-  const x = 8;
-  const lines = [
-    spread("Recommended to-do", todoStatus, frameTextWidth(x)),
-    ...firstLines(wrap(oneLine(todo), frameTextWidth(x)), fits - 1, frameTextWidth(x)),
-  ];
-  const frameHeight = lines.length * lineHeight + 2 * frameEdge;
-  areas.push(frame("todo", x, summaryEnd + Math.floor((free - frameHeight) / 2), lines));
+  if (todoLines) {
+    const free = detailsLine - summaryEnd - frameHeight;
+    areas.push(frame("todo", x, summaryEnd + Math.floor(free / 2), todoLines));
+  }
   return areas;
 }
 
@@ -228,15 +257,18 @@ export function messageScreen(title: string, details: string, now: number, tabs?
   return areas;
 }
 
-// The dots appear one after the other. They are a separate area, so the text stays still
-// and only the dots travel over Bluetooth.
+const loadingPieces = 12;
+const loadingLength = 4; // of the thick part
+
+// Below the text, the thick part of a line goes to the right and back. The line is a separate
+// area, so only its few characters travel over Bluetooth.
 export function loadingScreen(title: string, frame: number, now: number, tabs?: Tabs): Screen {
-  const message = centered("message", middle, `${title}...`);
-  const dotsX = message.x + getTextWidth(title);
+  const last = loadingPieces - loadingLength;
+  const step = frame % (2 * last);
   return [
     ...(tabs ? tabsHeader(tabs, now) : header("Glint", now)),
-    { ...message, content: title, width: dotsX - message.x },
-    { ...message, name: "dots", x: dotsX, width: width - dotsX, content: ".".repeat(frame % 4) },
+    centered("message", middle - 14, title),
+    centered("progress", middle + 16, track(loadingPieces, Math.min(step, 2 * last - step), loadingLength)),
   ];
 }
 

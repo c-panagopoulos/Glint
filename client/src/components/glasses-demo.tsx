@@ -1,5 +1,5 @@
 import { createApp, type GlassesApp } from "@gmail-reader/glasses/app"
-import type { Area, Screen } from "@gmail-reader/glasses/screen"
+import { mark, thickLine, thinLine, type Area, type Screen } from "@gmail-reader/glasses/screen"
 import { getTextWidth } from "@gmail-reader/glasses/text"
 import { createDemoApi } from "@gmail-reader/shared/demo"
 import { motion, useInView, useReducedMotion } from "motion/react"
@@ -176,7 +176,7 @@ export function GlassesDemo() {
             )
           })}
           {!view.canGoBack &&
-            closedTabs(screen).map(({ label, style }) => (
+            closedTabs(screen, view.tab).map(({ label, style }) => (
               // The bar above has the same buttons, so the keyboard and screen readers skip these.
               <button
                 key={label}
@@ -215,7 +215,7 @@ export function GlassesDemo() {
 
 /** The text of an area without the marks and spaces that are only for the eyes. */
 function spoken(content: string) {
-  return content.replace(/^\s*> /, "").replace(/\s+/g, " ").trim()
+  return content.replace(new RegExp(`[${mark}${thinLine}${thickLine}]`, "g"), "").replace(/\s+/g, " ").trim()
 }
 
 /** The place of an area over the drawing, with a little space around its text. */
@@ -226,15 +226,15 @@ function placeOf({ name, x, y, width, height, content }: Area) {
 }
 
 /**
- * The tabs in the top row of the display that are not open. The open one is in brackets.
+ * The tabs in the top row of the display that are not open.
  * The glasses get the row as one text, so the place of each tab comes from the width of the text.
  */
-function closedTabs(screen: Screen) {
+function closedTabs(screen: Screen, open: "mail" | "todo") {
   const header = screen.find(({ name }) => name === "header")
   if (!header) return []
-  return [...header.content.matchAll(/(\[ )?(Mail|To do)( [\d/]+)?/g)]
-    .filter(([, bracket]) => !bracket)
-    .map(({ 0: text, 2: label = "", index }) => {
+  return [...header.content.matchAll(/(Mail|To do) [\d/]+/g)]
+    .filter(([, label]) => label !== (open === "mail" ? "Mail" : "To do"))
+    .map(({ 0: text, 1: label = "", index }) => {
       const x = header.x + getTextWidth(header.content.slice(0, index))
       // Up to the edge of the display, so it is large enough for a finger.
       return { label, style: place(x - 14, VIEW.y, getTextWidth(text) + 28, header.height + 4 - VIEW.y) }
